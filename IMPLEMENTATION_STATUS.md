@@ -1000,3 +1000,48 @@ platform, hardware, transfer and publisher acceptance.
 - The catalogue requires no journal schema changes. Import and verification
   commands, data provenance and license are documented in
   [ADR 0014](docs/adr/0014-bundled-rxterms-catalogue.md).
+
+## Android publication preparation — 2026-11-30
+
+A Galaxy A14 5G (SM-A146P, Android 15/API 35, build
+AP3A.240905.015.A2.A146PXXULEZJ3) exercised a production release APK
+with a separate `com.repasscloud.healthjournal.acceptance` package and
+fictional records. Start Fresh, a 73.42 kg measurement (including force-stop
+and cold reopen), a new medication and tablet-form edit, an as-needed
+regimen with no automatic dose, and an explicitly skipped dose passed.
+Android Downloads accepted a PDF, and the pulled PDF contained the fictional
+medication, skipped dose, weight, and separate unconfirmed regimen.
+The app's Settings privacy page opened on the device.
+
+The publisher is RePass Cloud Pty Ltd. See the standalone
+[Health Journal Privacy Policy](docs/health-journal-privacy-policy.md) and
+[Google Play submission draft](docs/android-play-submission.md). The
+dedicated public policy page is pending publication. A Health Journal upload
+key was generated outside the repository and used for the production
+1.0.0+2 bundle. The bundle targets API 36, supports minimum API 24, and
+uses `com.repasscloud.healthjournal`. Bundle manifest inspection found no
+Internet permission and found Android Backup disabled. Bundletool showed
+16 KiB ZIP alignment, and native ELF load segments aligned to at least
+16 KiB. The physical phone uses 4 KiB pages, so the alignment check is
+artifact evidence.
+
+Two distinct v2 markers saved and reopened together after installing the
+final isolated APK. The device exposed a form validation gap when the title
+field was blank and had scrolled out of the widget tree. The form now checks
+the title controller on submit and gives specific feedback. A regression
+widget test and a physical retry with the final APK passed.
+
+Two archives exported through Android Downloads independently accepted their
+own passwords and rejected the other archive's password. Both successful
+previews showed the saved symptom and were cancelled before replacement.
+The final APK reopened the original symptom, dose and measurement.
+
+Flutter analysis and all 104 tests passed, including the disk-exhaustion
+case. Final isolated APK SHA-256:
+`4630dbb480b4b80c652ac4baaf8820b31bb12bada6111920a102c6bcc49ce18e`.
+Signed production AAB SHA-256:
+`9efff2c72ba7875f87f4b0c2bffa7464f8c7e883cb62f9a39aba0f8a2accc016`.
+The bundle includes working-tree changes based on `60e72dc`. Its signature,
+checksum, manifest, 16 KiB bundle alignment and packaged catalogue checksum
+were verified locally. Google Play upload, installed Play build acceptance,
+and the remaining hardware matrix are open.

@@ -17,6 +17,32 @@ ORG_GRADLE_PROJECT_healthJournalDistribution=true \
   flutter build appbundle --release --flavor production
 ```
 
+### `scripts/release.sh` (app bundle for Google Play)
+
+`scripts/release.sh` (or `scripts/release.sh --aab`) runs the command above
+with the four settings read from `android.keystore` at the repository root.
+That file is git-ignored. It's a plain `KEY=value` file, not a keystore:
+
+```properties
+HEALTH_JOURNAL_KEYSTORE=/Users/you/.android-keys/health-journal-upload.jks
+HEALTH_JOURNAL_STORE_PASSWORD=<store password>
+HEALTH_JOURNAL_KEY_ALIAS=<upload key alias>
+HEALTH_JOURNAL_KEY_PASSWORD=<key password>
+```
+
+Run `chmod 600 android.keystore`. The keystore path may start with `~/`, but
+the keystore itself must be outside the repository. Use `--config <file>` to
+read a different settings file.
+
+The script stops if the bundle is debug-signed or if its signer doesn't match
+the alias's certificate in the keystore. It writes these files to `dist/`
+(git-ignored):
+
+- `health-journal-<version>+<build>.aab`, the bundle to upload in Play Console
+- a `.sha256` checksum of the bundle
+- a `.txt` record of the source commit, artifact SHA-256 and signer digest,
+  for the acceptance matrix
+
 The same signing inputs apply to `flutter build apk --release --flavor production`.
 The build rejects missing inputs and prevents using distribution signing with
 the isolated device-test package. Review always uses development signing.
