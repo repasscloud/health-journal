@@ -499,8 +499,16 @@ class _SymptomFormState extends State<SymptomForm> {
               onPressed: saving
                   ? null
                   : () async {
-                      if (!form.currentState!.validate()) return;
-                      setState(() => saving = true);
+                      final symptomTitle = title.text.trim();
+                      if (!form.currentState!.validate() ||
+                          symptomTitle.isEmpty) {
+                        setState(() => error = 'Enter a symptom title.');
+                        return;
+                      }
+                      setState(() {
+                        error = null;
+                        saving = true;
+                      });
                       try {
                         final now = DateTime.now().toUtc();
                         final starts = onset?.toUtc() ?? now;
@@ -515,7 +523,7 @@ class _SymptomFormState extends State<SymptomForm> {
                         await widget.onSave(
                           SymptomEntry(
                             id: previous?.id ?? const Uuid().v4(),
-                            title: title.text,
+                            title: symptomTitle,
                             onsetAt: starts,
                             endAt: ends,
                             recordedAt: previous?.recordedAt ?? now,

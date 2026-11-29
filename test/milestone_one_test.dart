@@ -355,6 +355,30 @@ void main() {
     expect(demo.administrations.single.status, AdministrationStatus.unknown);
   });
 
+  testWidgets('symptom save validates the title after it scrolls offscreen', (
+    tester,
+  ) async {
+    SymptomEntry? saved;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SymptomForm(
+          onSave: (entry) {
+            saved = entry;
+          },
+        ),
+      ),
+    );
+    final scroll = find.byType(Scrollable).first;
+    final save = find.widgetWithText(FilledButton, 'Save symptom');
+    await tester.scrollUntilVisible(save, 250, scrollable: scroll);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, 'Symptom title'), findsNothing);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(saved, isNull);
+    expect(find.text('Enter a symptom title.'), findsOneWidget);
+  });
+
   testWidgets(
     'move an existing marker on its historical asset and inspect prior version',
     (tester) async {

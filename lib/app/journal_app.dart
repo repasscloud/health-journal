@@ -854,6 +854,15 @@ class _JournalHomeState extends State<JournalHome> {
                     MaterialPageRoute(builder: widget.privacySettings!),
                   ),
           ),
+          if (widget.privacySettings != null)
+            ListTile(
+              leading: const JournalIcon(Icons.policy_outlined),
+              title: const Text('Privacy policy'),
+              onTap: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(builder: (_) => const _PrivacyPolicyPage()),
+              ),
+            ),
           ListTile(
             leading: const JournalIcon(Icons.backup_outlined),
             title: const Text('Backup and restore'),
@@ -1154,4 +1163,54 @@ class _MedicationPageState extends State<_MedicationPage> {
       ),
     );
   }
+}
+
+class _PrivacyPolicyPage extends StatelessWidget {
+  const _PrivacyPolicyPage();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Privacy policy')),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(24),
+        children: const [
+          Text(
+            'Health Journal is published by RePass Cloud Pty Ltd. '
+            'For privacy questions or support, contact hello@repasscloud.com.',
+          ),
+          SizedBox(height: 16),
+          Text(
+            'Health Journal stores the information you enter on this device, '
+            'including profile details, medications and doses, symptoms and pain '
+            'locations, measurements, notes, and settings. It uses this data to '
+            'show your journal and prepare the reminders, reports and backups '
+            'you request. The journal database is encrypted at rest.',
+          ),
+          SizedBox(height: 16),
+          Text(
+            'The journal PIN stays on this device. Android verifies biometrics '
+            'when you enable biometric unlock. Health Journal does not receive '
+            'your fingerprint or face templates.',
+          ),
+          SizedBox(height: 16),
+          Text(
+            'Health Journal has no accounts, advertising or analytics and sends '
+            'no journal data to the publisher. If you save or share a file, '
+            'Android hands it to the destination you choose. That destination may '
+            'keep or share it under its own policies. Anyone with access to your '
+            'PDF or CSV can read it. Encrypted backups require the password you '
+            'chose when you created the file.',
+          ),
+          SizedBox(height: 16),
+          Text(
+            'Your journal stays on this device until you replace it during '
+            'restore, erase it under Settings → Privacy & security → Delete '
+            'all local data, or uninstall the app. Files you saved or shared '
+            'outside the app remain at their destinations.',
+          ),
+        ],
+      ),
+    ),
+  );
 }
