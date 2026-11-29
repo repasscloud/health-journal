@@ -54,6 +54,11 @@ playwright-report/
 
 # Junk files
 docs/design/example-pack-*/
+ignore-*.txt
 
 # Local catalogue source and owner-built import database
 /meds/
+
+# Android release signing settings (scripts/release.sh) and release output
+/android.keystore
+/dist/
