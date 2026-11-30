@@ -34,7 +34,7 @@ Confirm the live URL after publishing the policy.
   first and check the Play-generated build before submitting for production
   review. Confirm the account's production access requirements in Play Console.
   The click-by-click Play Console steps are in
-  `~/Developer/flutter-release-kit/docs/RELEASING.md`, part 6.
+  `~/Developer/flutter-release-kit/doc/RELEASING.md`, part 6.
 
 [Health apps policy](https://support.google.com/googleplay/android-developer/answer/16679511)
 · [App content](https://support.google.com/googleplay/android-developer/answer/9859455)

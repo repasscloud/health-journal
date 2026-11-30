@@ -6,7 +6,7 @@
 #   scripts/deploy-android-review.sh --emulator emulator-5554
 set -euo pipefail
 frk=$(command -v frk || echo "$HOME/.pub-cache/bin/frk")
-[[ -x $frk ]] || { echo "frk is not installed: see ~/Developer/flutter-release-kit/docs/RELEASING.md part 2" >&2; exit 1; }
+[[ -x $frk ]] || { echo "frk is not installed: see ~/Developer/flutter-release-kit/doc/RELEASING.md part 2" >&2; exit 1; }
 [[ ${1:-} == --emulator ]] && shift
 [[ $# -eq 0 ]] && exec "$frk" run
 exec "$frk" build --deploy "$1"

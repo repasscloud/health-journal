@@ -1,6 +1,6 @@
 # release.yaml – read by `frk` (flutter-release-kit). No secrets in here.
 # How to build, deploy and release: docs/android-release.md and
-# ~/Developer/flutter-release-kit/docs/RELEASING.md
+# ~/Developer/flutter-release-kit/doc/RELEASING.md
 app: health-journal
 branch: main
 # CHANGELOG.md uses an "Unreleased" section, so a [X.Y.Z] section is optional.

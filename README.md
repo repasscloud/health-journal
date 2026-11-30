@@ -78,7 +78,7 @@ works the same way in every app:
 - `frk release vX.Y.Z android` for the signed Google Play bundle.
 
 See [docs/android-release.md](docs/android-release.md) and the full guide in
-`~/Developer/flutter-release-kit/docs/RELEASING.md`.
+`~/Developer/flutter-release-kit/doc/RELEASING.md`.
 
 Browser acceptance: `npm ci --prefix tool/browser`, then
 `npx --prefix tool/browser playwright test --config tool/browser/playwright.config.cjs`.

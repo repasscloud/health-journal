@@ -1,10 +1,10 @@
 # Android build and release verification
 
 Builds, device deploys and releases use `frk` from
-[flutter-release-kit](../../flutter-release-kit/docs/RELEASING.md)
+[flutter-release-kit](../../flutter-release-kit/doc/RELEASING.md)
 (`~/Developer/flutter-release-kit`). It works the same way in every app. The
 full step-by-step guide, including the Google Play Console steps, is
-`~/Developer/flutter-release-kit/docs/RELEASING.md`. This page only covers
+`~/Developer/flutter-release-kit/doc/RELEASING.md`. This page only covers
 Health Journal specifics. Settings are in [`release.yaml`](../release.yaml);
 see [ADR 0017](adr/0017-local-release-toolkit.md).
 
