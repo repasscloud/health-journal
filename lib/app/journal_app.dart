@@ -450,14 +450,17 @@ class _JournalHomeState extends State<JournalHome> {
         if (scheduled.isNotEmpty) ...[
           section('Today’s schedule'),
           for (final (medication, occurrence) in scheduled)
-            Card(
-              child: ListTile(
-                title: Text(medication.name),
-                subtitle: Text(
-                  '${TimeOfDay.fromDateTime(occurrence.at.toLocal()).format(context)} · '
-                  '${linked[occurrence.key]?.label ?? (occurrence.at.isBefore(now) ? 'Overdue · Unconfirmed' : 'Scheduled')}',
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Card(
+                child: ListTile(
+                  title: Text(medication.name),
+                  subtitle: Text(
+                    '${TimeOfDay.fromDateTime(occurrence.at.toLocal()).format(context)} · '
+                    '${linked[occurrence.key]?.label ?? (occurrence.at.isBefore(now) ? 'Overdue · Unconfirmed' : 'Scheduled')}',
+                  ),
+                  onTap: () => openMedication(medication),
                 ),
-                onTap: () => openMedication(medication),
               ),
             ),
         ],
@@ -790,6 +793,18 @@ class _JournalHomeState extends State<JournalHome> {
     ];
   }
 
+  String get buildName => widget.environment.isReview
+      ? 'the review build'
+      : widget.environment.isDemo
+      ? 'the demo'
+      : 'this build';
+
+  void explainUnavailable(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   List<Widget> settings() => [
     if (widget.exportSettings case final exports?) ...[
       Card(
@@ -848,7 +863,11 @@ class _JournalHomeState extends State<JournalHome> {
                   : 'Manage the journal PIN',
             ),
             onTap: widget.privacySettings == null
-                ? null
+                ? () => explainUnavailable(
+                    'PIN and biometric lock are turned off in $buildName. '
+                    'They protect the encrypted journal, which $buildName '
+                    'does not use.',
+                  )
                 : () => Navigator.push<void>(
                     context,
                     MaterialPageRoute(builder: widget.privacySettings!),
@@ -872,7 +891,11 @@ class _JournalHomeState extends State<JournalHome> {
                   : 'Manage password-encrypted backups',
             ),
             onTap: widget.backupSettings == null
-                ? null
+                ? () => explainUnavailable(
+                    'Encrypted backup and restore are turned off in '
+                    '$buildName. Sample data is not backed up and resets '
+                    'when the app restarts.',
+                  )
                 : () => Navigator.push<void>(
                     context,
                     MaterialPageRoute(builder: widget.backupSettings!),
@@ -883,6 +906,9 @@ class _JournalHomeState extends State<JournalHome> {
               leading: const JournalIcon(Icons.description_outlined),
               title: const Text('Reports and exports'),
               subtitle: const Text('Report generation is unavailable.'),
+              onTap: () => explainUnavailable(
+                'PDF reports and exports are turned off in $buildName.',
+              ),
             ),
           ListTile(
             leading: const JournalIcon(Icons.notifications_none),
@@ -893,7 +919,10 @@ class _JournalHomeState extends State<JournalHome> {
                   : 'Permissions and test notification',
             ),
             onTap: widget.reminderSettings == null
-                ? null
+                ? () => explainUnavailable(
+                    'Medication reminders are turned off in $buildName, so '
+                    'no notifications are scheduled.',
+                  )
                 : () => Navigator.push<void>(
                     context,
                     MaterialPageRoute(builder: widget.reminderSettings!),

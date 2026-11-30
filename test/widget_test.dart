@@ -954,6 +954,34 @@ void main() {
     },
   );
 
+  testWidgets('review build explains unavailable settings rows on tap', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      JournalApp(environment: AppEnvironment.fictionalReview()),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    for (final (row, message) in const [
+      ('Privacy & security', 'PIN and biometric lock are turned off'),
+      ('Backup and restore', 'Encrypted backup and restore are turned off'),
+      ('Reports and exports', 'PDF reports and exports are turned off'),
+      ('Reminders', 'Medication reminders are turned off'),
+    ]) {
+      final tile = find.widgetWithText(ListTile, row);
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pump();
+      expect(find.textContaining(message), findsOneWidget);
+      expect(find.textContaining('the review build'), findsOneWidget);
+      ScaffoldMessenger.of(tester.element(tile)).removeCurrentSnackBar();
+      await tester.pumpAndSettle();
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('native cannot accept records before encryption proof', (
     tester,
   ) async {
