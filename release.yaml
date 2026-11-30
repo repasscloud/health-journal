@@ -1,0 +1,30 @@
+# release.yaml – read by `frk` (flutter-release-kit). No secrets in here.
+# How to build, deploy and release: docs/android-release.md and
+# ~/Developer/flutter-release-kit/docs/RELEASING.md
+app: health-journal
+branch: main
+# CHANGELOG.md uses an "Unreleased" section, so a [X.Y.Z] section is optional.
+changelog: optional
+checks: [analyze, test]
+targets: [android, ios, web]
+
+android:
+  application_id: com.repasscloud.healthjournal
+  flavor: production            # the only flavor ever release-signed
+  release_artifacts: [aab]      # Google Play only; no sideloaded APK
+  secrets: health-journal       # ~/.config/flutter-release/health-journal/android-signing.env
+  # Upload key certificate (public). frk refuses to sign with any other key.
+  upload_cert_sha256: B4:7A:C7:71:AC:19:81:73:83:D8:3F:77:EA:0B:53:3E:3E:58:BE:00:51:BA:FB:35:12:35:59:AD:F3:AA:98:8E
+
+# The default web build is the fictional, reset-on-load demo (AGENTS.md invariant 8).
+web:
+  build_args: []
+
+# Quick builds, device deploys and `frk run` on Android use the review build,
+# and never replace an installed app that is not a review build (it may be a
+# production install holding real records).
+dev:
+  android:
+    flavor: review
+    entrypoint: lib/main_review.dart
+    guard_component: .ReviewEntry

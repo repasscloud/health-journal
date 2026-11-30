@@ -72,6 +72,14 @@ flutter build apk --release --flavor production
 flutter build ios --release --no-codesign
 ```
 
+**Building, deploying and releasing** use `frk` (flutter-release-kit), which
+works the same way in every app:
+- `frk run` and `frk build --deploy <device>` for test builds on devices;
+- `frk release vX.Y.Z android` for the signed Google Play bundle.
+
+See [docs/android-release.md](docs/android-release.md) and the full guide in
+`~/Developer/flutter-release-kit/docs/RELEASING.md`.
+
 Browser acceptance: `npm ci --prefix tool/browser`, then
 `npx --prefix tool/browser playwright test --config tool/browser/playwright.config.cjs`.
 The test uses installed Chrome and serves the web release build locally.

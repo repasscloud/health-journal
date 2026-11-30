@@ -2,27 +2,8 @@
 
 ## Store listing
 
-**App name**  
-Health Journal
-
-**Short description**  
-Log medications, symptoms and measurements in a private, offline journal.
-
-**Full description**  
-Keep a personal record of medications, symptoms and measurements on your
-Android device. Record what you took or skipped, log pain on front and back
-body maps, and review your entries in one timeline.
-
-Set optional medication reminders, protect journal access with a PIN and
-compatible biometrics, and export a PDF or CSV to a destination you choose.
-An encrypted backup lets you recover your journal with the backup file and
-its password.
-
-Health Journal is free and works offline. It has no accounts, ads or cloud
-sync. It is a personal record-keeping tool and is not a medical device.
-It does not diagnose or treat health conditions or provide medical advice.
-Consult a qualified health professional for medical advice. Reminder delivery
-is best effort and may be delayed by Android or device settings.
+Use the [Google Play asset pack](google-play-assets/README.md) for the listing
+copy, app icon, feature graphic and previews.
 
 ## Privacy policy
 
@@ -46,12 +27,14 @@ Confirm the live URL after publishing the policy.
   the Health Journal policy to its dedicated RePass Cloud page and confirm
   the page is publicly accessible before adding its URL in Play Console.
   The Android app includes the product-specific privacy text in Settings.
-- Prepare feature graphic and phone screenshots using fictional data. Confirm
-  package ID and version code against the intended Play Console listing.
-- Use the authorized upload key to build and verify the production AAB.
-  Upload to the internal test track first and check the Play-generated build
-  before submitting for production review. Confirm the account's production
-  access requirements in Play Console.
+- Confirm package ID and version code against the intended Play Console listing.
+- Build and verify the production AAB with `frk release vX.Y.Z android`,
+  which signs it with the pinned upload key. See [Android release](android-release.md).
+  Upload `dist/vX.Y.Z/health-journal-X.Y.Z+N.aab` to the internal test track
+  first and check the Play-generated build before submitting for production
+  review. Confirm the account's production access requirements in Play Console.
+  The click-by-click Play Console steps are in
+  `~/Developer/flutter-release-kit/docs/RELEASING.md`, part 6.
 
 [Health apps policy](https://support.google.com/googleplay/android-developer/answer/16679511)
 · [App content](https://support.google.com/googleplay/android-developer/answer/9859455)

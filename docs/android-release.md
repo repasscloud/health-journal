@@ -1,62 +1,90 @@
 # Android build and release verification
 
-The default production and review APK builds use local development signing.
-The CI build checks their application identity, the review-only activity alias,
-production backup exclusion and the absence of the Internet permission.
+Builds, device deploys and releases use `frk` from
+[flutter-release-kit](../../flutter-release-kit/docs/RELEASING.md)
+(`~/Developer/flutter-release-kit`). It works the same way in every app. The
+full step-by-step guide, including the Google Play Console steps, is
+`~/Developer/flutter-release-kit/docs/RELEASING.md`. This page only covers
+Health Journal specifics. Settings are in [`release.yaml`](../release.yaml);
+see [ADR 0017](adr/0017-local-release-toolkit.md).
 
-For a production distribution build, set these variables in the local secure
-environment or a protected CI job:
-
-- `HEALTH_JOURNAL_KEYSTORE` is the path to the Android upload keystore.
-- `HEALTH_JOURNAL_STORE_PASSWORD` is its store password.
-- `HEALTH_JOURNAL_KEY_ALIAS` selects the upload key.
-- `HEALTH_JOURNAL_KEY_PASSWORD` is the key password.
+## Everyday commands
 
 ```sh
-ORG_GRADLE_PROJECT_healthJournalDistribution=true \
-  flutter build appbundle --release --flavor production
+frk doctor                         # tools, release.yaml, key, permissions
+frk run                            # list devices; frk run "<device>" for hot reload
+frk build --deploy <device>        # review build on a phone/emulator/simulator
+frk build android                  # quick review APK (debug key); +1 build number
+frk release v1.0.1 android --dry-run
+frk release v1.0.1 android         # signed production .aab into dist/v1.0.1/
+git push origin main v1.0.1        # frk never pushes
 ```
 
-### `scripts/release.sh` (app bundle for Google Play)
+## Flavors and signing
 
-`scripts/release.sh` (or `scripts/release.sh --aab`) runs the command above
-with the four settings read from `android.keystore` at the repository root.
-That file is git-ignored. It's a plain `KEY=value` file, not a keystore:
+- **Quick builds, deploys and `frk run` use the `review` flavor**
+  (`lib/main_review.dart`, debug key).
+  - On Android, frk refuses to replace an installed app unless it has the
+    review-only `.ReviewEntry` activity, because a production install may hold
+    real records.
+  - `--prod` builds the production flavor instead, still debug-signed.
+- **`frk release` builds only the `production` flavor**, as an `.aab` for
+  Google Play.
+  - It passes `FRK_RELEASE_SIGNING=1` and the `FRK_ANDROID_*` values to
+    Gradle. `android/app/build.gradle.kts` applies them to the production
+    flavor only.
+  - The build fails if a value is missing, and it can never combine with the
+    device-test or backup-probe packages.
+  - Every other build uses development signing.
+- **Signing settings** live outside the repository in
+  `~/.config/flutter-release/health-journal/android-signing.env` (mode 600,
+  folder 700). It holds:
+  - `ANDROID_KEYSTORE`
+  - `ANDROID_STORE_PASSWORD`
+  - `ANDROID_KEY_ALIAS`
+  - `ANDROID_KEY_PASSWORD`
+- **The upload key** is `~/.android-keys/health-journal/upload.p12`.
+  - Its certificate SHA-256 is pinned in `release.yaml`
+    (`upload_cert_sha256`), so frk refuses any other key.
+  - Google Play keeps the app signing key (Play App Signing).
+- **The old repository-root `android.keystore` settings file is retired.**
+  `frk doctor` warns while it still exists.
 
-```properties
-HEALTH_JOURNAL_KEYSTORE=/Users/you/.android-keys/health-journal-upload.jks
-HEALTH_JOURNAL_STORE_PASSWORD=<store password>
-HEALTH_JOURNAL_KEY_ALIAS=<upload key alias>
-HEALTH_JOURNAL_KEY_PASSWORD=<key password>
-```
+## What a release checks and records
 
-Run `chmod 600 android.keystore`. The keystore path may start with `~/`, but
-the keystore itself must be outside the repository. Use `--config <file>` to
-read a different settings file.
+`frk release vX.Y.Z android`:
+1. Requires a clean `main`.
+2. Fetches tags and rejects any version that isn't higher than the last
+   `vX.Y.Z` tag.
+3. Opens the upload key before building.
+4. Runs `flutter analyze` and `flutter test`.
+5. Commits `version: X.Y.Z+N`.
+6. Builds `flutter build appbundle --release --flavor production`.
+7. Rejects a bundle that:
+   - is debug-signed;
+   - is signed by any key other than the upload key;
+   - doesn't declare `com.repasscloud.healthjournal`.
+8. Writes `dist/vX.Y.Z/`:
+   - `health-journal-X.Y.Z+N.aab`;
+   - `SHA256SUMS`;
+   - `release-record.txt`, with the commit, artifact SHA-256 and signer
+     digest, for the acceptance matrix.
+9. Tags `vX.Y.Z`. On any failure it undoes the commit and creates no tag.
 
-The script stops if the bundle is debug-signed or if its signer doesn't match
-the alias's certificate in the keystore. It writes these files to `dist/`
-(git-ignored):
+For a manual cross-check of a production APK:
+- verify the signer with `apksigner verify --print-certs`;
+- check the package ID with `apkanalyzer manifest application-id`.
 
-- `health-journal-<version>+<build>.aab`, the bundle to upload in Play Console
-- a `.sha256` checksum of the bundle
-- a `.txt` record of the source commit, artifact SHA-256 and signer digest,
-  for the acceptance matrix
-
-The same signing inputs apply to `flutter build apk --release --flavor production`.
-The build rejects missing inputs and prevents using distribution signing with
-the isolated device-test package. Review always uses development signing.
-Keep credentials and keystores outside the repository.
-
-Verify the production APK with `apksigner verify --print-certs`, check its
-package ID with `apkanalyzer manifest application-id`, and compare its
-signer digest with the authorized key. Record the source commit and the
-artifact SHA-256 alongside the acceptance matrix. See the Flutter
+See the Flutter
 [Android signing and release instructions](https://docs.flutter.dev/deployment/android).
 
 The signing hookup was verified with a disposable local certificate on
-19 November 2026. Publisher identity, the real upload key, store listing
-and publication approval remain release prerequisites.
+19 November 2026. On 30 November 2026 the frk flow produced a production
+`.aab` signed with the upload key (SHA-256 `B4:7A:…:98:8E`), in a scratch copy
+of the repository. Still outstanding before release:
+- publisher identity;
+- the store listing;
+- publication approval.
 
 ## Fictional Android backup benchmark
 

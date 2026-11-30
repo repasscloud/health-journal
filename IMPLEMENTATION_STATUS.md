@@ -406,7 +406,7 @@ fresh volatile fictional repository.
 ### Current verification
 
 | Check | Target and outcome |
-|---|---|
+| --- | --- |
 | Formatting and analysis | Flutter 3.47.9 / Dart 3.13.7. Format check passed across 46 Dart files. `flutter analyze` passed. |
 | Complete Flutter suite | 55 passed on arm64 macOS, including real SQLite3MultipleCiphers through `NativeStore.openJournalAt` with an injected in-memory key store and an isolated directory. |
 | Web release | `flutter build web --release` passed. |
@@ -981,7 +981,7 @@ again across the four desktop Playwright channels. The rebuilt web JS
 SHA-256 matched the earlier browser run.
 
 | Integrated APK from code `277fbe3` | SHA-256 |
-|---|---|
+| --- | --- |
 | Production | `23d901ee0ca8fc215cec89878153d6c0c7405087e8c070ba6ec872b92759e63f` |
 | Fictional review | `47b5fb8b6e9a0871d3fe02308f2fc43a2ae82f1ce91349a58c0868bf1c082295` |
 
@@ -1045,3 +1045,25 @@ The bundle includes working-tree changes based on `60e72dc`. Its signature,
 checksum, manifest, 16 KiB bundle alignment and packaged catalogue checksum
 were verified locally. Google Play upload, installed Play build acceptance,
 and the remaining hardware matrix are open.
+
+## Release tooling checkpoint (30 November 2026)
+
+Builds, deploys and releases now use `frk` from flutter-release-kit
+([ADR 0017](docs/adr/0017-local-release-toolkit.md), [Android release](docs/android-release.md)).
+Signing settings moved out of the repository to
+`~/.config/flutter-release/health-journal/android-signing.env` (mode 600), and
+the upload certificate is pinned in `release.yaml`.
+
+Checks run in a scratch copy of the repository:
+- `frk release v1.0.0 android --skip-checks` produced a production `.aab` with
+  these properties:
+  - its signer matched the pinned upload key (SHA-256 `B4:7A:…:98:8E`);
+  - its manifest package was `com.repasscloud.healthjournal`;
+  - `SHA256SUMS` verified;
+  - it created the release commit and tag.
+- `v0.9.0` was rejected as lower than the pubspec version.
+- `frk build --deploy` installed and launched:
+  - the review build on an Android emulator;
+  - the debug build on an iOS simulator.
+
+No release has been tagged in this repository yet.
