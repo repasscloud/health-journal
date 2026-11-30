@@ -13,6 +13,8 @@ at the end of this file for current results.
 - Added shared repository contract, immutable medication/administration models and validation.
 - Added injected environment and a volatile fictional demo with five-tab shell, persistent
   demo notice, medication creation with validation and explicit unavailable device features.
+- Unavailable Settings rows (privacy, backup, reports, reminders) stay tappable in the
+  demo, review and pending builds and show a snackbar explaining the feature is off there.
 - Web startup always creates a new repository. No journal browser storage APIs are used.
 - The browser demo centres all screens in a 480 logical pixel column on wider
   displays and fills narrower viewports.
