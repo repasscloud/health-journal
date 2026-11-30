@@ -6,7 +6,7 @@ Every written archive has a random 16-byte salt and 12-byte nonce. The
 entire 52-byte header is associated data. Multi-byte values are big endian.
 
 | Bytes | Meaning |
-|---|---|
+| --- | --- |
 | 0–7 | Magic `48 4a 42 41 4b 0d 0a 1a` |
 | 8–9 | Header length, 52 |
 | 10 | Container version, 1 |

@@ -9,7 +9,7 @@ separately. iOS runtime and changes were outside this Android, web and host run.
 [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md).
 
 | Test | Evidence | Remaining |
-|---|---|---|
+| --- | --- | --- |
 | DEMO-01 | Chrome, Edge, Playwright Firefox and WebKit release automation restored the fixture after medication and measurement edits. | Installed Safari and physical mobile browsers. Isolated Chrome for Android 124.0.6367.219 rendered a blank page and logged a WebGL framebuffer error with the stock emulator GPU path. |
 | DEMO-02 | All four browser automation channels opened an independent second tab. | Physical mobile browsers. |
 | DEMO-03 | All four browser automation channels found empty local/session storage, IndexedDB, OPFS and Cache Storage after the edit. | Physical mobile browsers. |

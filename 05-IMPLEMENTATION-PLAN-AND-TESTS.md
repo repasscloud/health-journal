@@ -58,7 +58,7 @@ Deliver vertical slices with functioning builds and tests, not a giant unreviewa
 ## 2. Required acceptance tests
 
 | ID | Test | Pass condition |
-|---|---|---|
+| --- | --- | --- |
 | DEMO-01 | Add medication in web, reload | Original fixed demo fixture restored; edited medication absent |
 | DEMO-02 | Open second tab | Independent fixture; no shared user changes |
 | DEMO-03 | Inspect browser storage | No user journal entries in localStorage/IndexedDB/OPFS |

@@ -3,7 +3,7 @@
 ## 1. Capability matrix
 
 | Capability | iOS production | Android production | Web PWA demo | Desktop optional |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | One personal local profile | Yes | Yes | One fictional seed | If implemented |
 | Persistent encrypted DB | Yes | Yes | **No: in-memory only** | Must verify |
 | Medications/symptoms/pain map | Yes | Yes | Fictional interactive | If implemented |

@@ -65,7 +65,7 @@ Adapter implementations: `EncryptedNativeJournalRepository` for production; `InM
 Use UUIDs, FK constraints, unique relevant keys, indexed event timestamps and a schema version table. Suggested **logical** tables (names/columns may evolve with migrations):
 
 | Table | Key fields |
-|---|---|
+| --- | --- |
 | `profile` | constant singleton key, optional name/DOB; at most one record |
 | `medications` | id, name/form/strength, instruction, archived, created/modified |
 | `medication_regimens` | id, medication_id, amount/unit, effective_from/to, kind (fixed/PRN/course), original instructions |

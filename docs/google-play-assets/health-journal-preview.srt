@@ -1,0 +1,31 @@
+1
+00:00:00,267 --> 00:00:02,200
+Meet Health Journal.
+
+2
+00:00:02,333 --> 00:00:04,800
+No account. No sign-up. Just start.
+
+3
+00:00:05,000 --> 00:00:08,400
+Add medications from the built-in catalogue,
+
+4
+00:00:08,600 --> 00:00:13,800
+set a schedule, and record each dose you take.
+
+5
+00:00:14,000 --> 00:00:20,333
+Log symptoms, and mark exactly where it hurts.
+
+6
+00:00:20,533 --> 00:00:23,233
+Track readings like blood pressure,
+
+7
+00:00:23,433 --> 00:00:26,733
+and see it all in one timeline.
+
+8
+00:00:27,000 --> 00:00:30,033
+Private, encrypted and offline. Health Journal.
