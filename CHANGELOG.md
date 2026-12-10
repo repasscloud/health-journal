@@ -55,6 +55,10 @@
 - Dose and regimen cards in the timeline link to their medication.
 - Reports and exports show progress and disable their buttons while a file
   is being prepared, instead of silently ignoring further taps.
+- The web demo sets a Content Security Policy that allows only its own
+  origin and Flutter's CanvasKit and font hosts, and a browser test fails
+  on any violation or any other host. Demo medications have readable names
+  ("Sample as-needed medication" instead of "Sample prn medication").
 - Saved PDFs, CSVs and backups suggest a dated file name (for example
   `health-journal-report-2026-12-10.pdf`) instead of always offering to
   replace the previous file.
