@@ -166,3 +166,8 @@ Color journalSeverityColor(int value, Brightness brightness) {
     _ => dark ? const Color(0xffff9397) : const Color(0xffab2230),
   };
 }
+
+/// Text colour for a number drawn on [journalSeverityColor]. The dark-theme
+/// fills are light, so they need dark text.
+Color journalOnSeverityColor(Brightness brightness) =>
+    brightness == Brightness.dark ? Colors.black : Colors.white;

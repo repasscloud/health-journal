@@ -391,11 +391,9 @@ class _SymptomFormState extends State<SymptomForm> {
                                         p.severity,
                                         Theme.of(context).brightness,
                                       ),
-                                      foregroundColor:
-                                          Theme.of(context).brightness ==
-                                              Brightness.dark
-                                          ? Colors.black
-                                          : Colors.white,
+                                      foregroundColor: journalOnSeverityColor(
+                                        Theme.of(context).brightness,
+                                      ),
                                       child: Text('${p.severity}'),
                                     ),
                                   ),

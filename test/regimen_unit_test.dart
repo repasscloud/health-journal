@@ -47,6 +47,54 @@ void main() {
     expect(repo.regimens.single.unit, 'sachet');
   });
 
+  testWidgets('a rejected regimen explains why and is announced', (
+    tester,
+  ) async {
+    final environment = AppEnvironment.demo(richFixture: false);
+    final repo = environment.repository!;
+    final sample = repo.medications.single;
+    repo.addRegimen(
+      Regimen(
+        id: 'fictional-open-plan',
+        medicationId: sample.id,
+        amount: 1,
+        unit: 'tablet',
+        kind: ScheduleKind.prn,
+        effectiveFrom: DateTime.utc(2020),
+      ),
+    );
+    await tester.pumpWidget(JournalApp(environment: environment));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Medications'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(sample.name));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Add regimen'));
+    await tester.tap(find.text('Add regimen'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Dose amount (not strength)'),
+      '1',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final message = find.textContaining(
+      'already has a regimen for these dates',
+    );
+    expect(message, findsOneWidget);
+    expect(
+      find.ancestor(
+        of: message,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics && widget.properties.liveRegion == true,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(repo.regimens, hasLength(1));
+  });
+
   test('regimen validation errors name what to fix', () {
     String explain(void Function() build) {
       try {
