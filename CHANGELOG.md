@@ -48,6 +48,8 @@
   midnight and when the app returns to the foreground, instead of showing
   the state from when it was last opened.
 - Dose and regimen cards in the timeline link to their medication.
+- Reports and exports show progress and disable their buttons while a file
+  is being prepared, instead of silently ignoring further taps.
 - Saved PDFs, CSVs and backups suggest a dated file name (for example
   `health-journal-report-2026-12-10.pdf`) instead of always offering to
   replace the previous file.
