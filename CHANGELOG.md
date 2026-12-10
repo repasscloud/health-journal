@@ -4,6 +4,11 @@
 
 ### Fixed
 
+- PIN retry waits can no longer be skipped by moving the Android clock
+  forward: while the phone stays on, the wait uses the clock since boot.
+  Moving the clock back can no longer extend a wait beyond its delay. The
+  longest wait is now the intended 300 seconds, and the unlock screen counts
+  down the remaining time.
 - Android secure storage no longer erases the journal key after a Keystore
   error. The "Journal unavailable" screen now explains the specific cause and
   offers retry or a confirmed erase before restoring a backup (ADR 0018).

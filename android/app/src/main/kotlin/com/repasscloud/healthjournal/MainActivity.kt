@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
+import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -79,6 +81,17 @@ class MainActivity : FlutterActivity() {
         // storage/key plugins or the protected-directory channel for this flavor.
         if (BuildConfig.FLAVOR == "review") return
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger,
+            "health_journal/monotonic_clock").setMethodCallHandler { call, result ->
+            if (call.method == "read") {
+                // Neither value changes when the user sets the clock, so PIN
+                // retry waits cannot be skipped by moving the time forward.
+                val boot = Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -1)
+                result.success(listOf(boot.toLong(), SystemClock.elapsedRealtime()))
+            } else {
+                result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger,
             "health_journal/biometrics").setMethodCallHandler { call, result ->
             biometrics.handle(call.method, result)
