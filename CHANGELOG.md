@@ -20,6 +20,10 @@
 - Android backups, PDFs and CSVs are written in truncating mode and read
   back to confirm every byte before success is reported. Replacing a larger
   existing file could previously leave a corrupt backup on some providers.
+- Medications with the form "Other" can now have a regimen: the regimen
+  dialog asks for the dose unit instead of disabling Save.
+- Regimen save errors now say what to fix (repeated times, missing times or
+  weekdays, overlapping dates) instead of a generic message.
 
 ### Added
 
