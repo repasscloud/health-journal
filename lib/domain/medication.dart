@@ -2,6 +2,9 @@ import 'regimen.dart';
 
 enum AdministrationStatus { taken, skipped, missed, unknown }
 
+/// Whether a medication's regimens currently produce scheduled doses.
+enum MedicationScheduleState { active, archived, notStarted, paused, stopped }
+
 /// Product strength and administered amount are deliberately separate.
 final class Medication {
   Medication({
@@ -60,6 +63,27 @@ final class Medication {
       notes;
   final DateTime updatedAt;
   final DateTime? startedAt, stoppedAt, pausedAt;
+
+  /// Start, stop and pause dates mark the start of the chosen local day.
+  /// Scheduled doses and reminders exist only on or after the start date and
+  /// before the stop and pause dates. Clearing the pause date resumes.
+  /// Explicitly recorded doses are never affected.
+  MedicationScheduleState scheduleStateAt(DateTime instant) {
+    if (archived) return MedicationScheduleState.archived;
+    if (stoppedAt case final stopped? when !instant.isBefore(stopped)) {
+      return MedicationScheduleState.stopped;
+    }
+    if (pausedAt case final paused? when !instant.isBefore(paused)) {
+      return MedicationScheduleState.paused;
+    }
+    if (startedAt case final started? when instant.isBefore(started)) {
+      return MedicationScheduleState.notStarted;
+    }
+    return MedicationScheduleState.active;
+  }
+
+  bool schedulesAt(DateTime instant) =>
+      scheduleStateAt(instant) == MedicationScheduleState.active;
 }
 
 final class Administration {

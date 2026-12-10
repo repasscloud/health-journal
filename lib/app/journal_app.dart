@@ -260,20 +260,28 @@ class _JournalHomeState extends State<JournalHome> {
       builder: (context) => SimpleDialog(
         title: const Text('Choose a medication'),
         children: [
+          if (!repository.medications.any((item) => !item.archived))
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              child: Text(
+                'No medications to record yet. Add one from the Medications tab.',
+              ),
+            ),
           for (final item in repository.medications)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, item),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 40),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    item.name,
-                    style: Theme.of(context).textTheme.bodyLarge,
+            if (!item.archived)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(context, item),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      item.name,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
                   ),
                 ),
               ),
-            ),
         ],
       ),
     );
@@ -441,7 +449,7 @@ class _JournalHomeState extends State<JournalHome> {
       for (final regimen in repository.regimens)
         if (activeMedications[regimen.medicationId] case final medication?)
           for (final occurrence in occurrencesForDate(regimen, now))
-            (medication, occurrence),
+            if (medication.schedulesAt(occurrence.at)) (medication, occurrence),
     ]..sort((a, b) => a.$2.at.compareTo(b.$2.at));
     final linked = occurrenceOutcomes(repository.administrations);
     final activity = Column(
@@ -611,7 +619,7 @@ class _JournalHomeState extends State<JournalHome> {
                       medication.strengthUnit,
                     ].where((v) => v.isNotEmpty).join(' '),
                     medication.form,
-                    if (medication.archived) 'Archived',
+                    ?medication.scheduleStateAt(DateTime.now()).label,
                   ].where((v) => v.isNotEmpty).join(' · '),
                 ),
                 trailing: const Icon(Icons.chevron_right),

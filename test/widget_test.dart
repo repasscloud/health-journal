@@ -226,6 +226,87 @@ void main() {
     },
   );
 
+  testWidgets('Today omits stopped and paused medications', (tester) async {
+    final environment = AppEnvironment.demo(richFixture: false);
+    final repo = environment.repository!;
+    final created = DateTime.utc(2020);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day).toUtc();
+    for (final (id, stopped, paused) in [
+      ('Active sample', null, null),
+      ('Stopped sample', today, null),
+      ('Paused sample', null, today),
+    ]) {
+      repo.saveMedication(
+        Medication(
+          id: id,
+          name: id,
+          strength: '',
+          createdAt: created,
+          stoppedAt: stopped,
+          pausedAt: paused,
+        ),
+      );
+      repo.addRegimen(
+        Regimen(
+          id: 'r-$id',
+          medicationId: id,
+          amount: 1,
+          unit: 'tablet',
+          kind: ScheduleKind.fixed,
+          effectiveFrom: created,
+          rules: [
+            ScheduleRule(hour: 23, minute: 59, weekdays: {1, 2, 3, 4, 5, 6, 7}),
+          ],
+        ),
+      );
+    }
+    await tester.pumpWidget(JournalApp(environment: environment));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Active sample'), findsWidgets);
+    expect(find.textContaining('Stopped sample'), findsNothing);
+    expect(find.textContaining('Paused sample'), findsNothing);
+  });
+
+  testWidgets('the medication chooser hides archived entries', (tester) async {
+    final environment = AppEnvironment.demo(richFixture: false);
+    final repo = environment.repository!;
+    repo.saveMedication(
+      Medication(
+        id: 'archived-sample',
+        name: 'Archived sample',
+        strength: '',
+        createdAt: DateTime.utc(2020),
+        archived: true,
+      ),
+    );
+    // The demo always seeds one sample; archive it so nothing is recordable.
+    final sample = repo.medications.singleWhere((m) => !m.archived);
+    repo.saveMedication(
+      Medication(
+        id: sample.id,
+        name: sample.name,
+        strength: sample.strength,
+        form: sample.form,
+        createdAt: sample.createdAt,
+        updatedAt: sample.updatedAt.add(const Duration(seconds: 1)),
+        archived: true,
+      ),
+    );
+    await tester.pumpWidget(JournalApp(environment: environment));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Record medication'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a medication'), findsOneWidget);
+    expect(find.text('Archived sample'), findsNothing);
+    expect(
+      find.text(
+        'No medications to record yet. Add one from the Medications tab.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('ad-hoc intake saves the current time without a regimen', (
     tester,
   ) async {

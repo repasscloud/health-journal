@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed
+
+- Stopped, paused and not-yet-started medications no longer produce
+  reminders or Today schedule entries. Lists show their status, and the
+  "Record medication" chooser hides archived medications and explains when
+  none can be recorded.
+
 ### Added
 
 - Enabled encrypted single-profile record entry in Android production.
