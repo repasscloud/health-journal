@@ -83,6 +83,9 @@
 
 ### Changed
 
+- IMPLEMENTATION_STATUS.md records the v1.0.0 tag and the 1.0.1
+  remediation pull requests, with what was verified and what still needs a
+  device.
 - New pain observations use body-map v2. Tap detection follows the silhouette
   for each view, and markers use coordinates relative to the rendered map.
   Accessible region buttons place markers inside the new artwork.

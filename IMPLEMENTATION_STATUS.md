@@ -1,8 +1,8 @@
 # Implementation status
 
-Updated 2026-11-19. Product baseline: README, AGENTS and specifications 01–05 read.
-See the encrypted medication history and Android release migration checkpoints
-at the end of this file for current results.
+Updated 2026-12-10. Product baseline: README, AGENTS and specifications 01–05 read.
+The newest checkpoint is the 1.0.1 remediation section at the end of this file.
+Earlier sections are a dated log and may describe states that later work changed.
 
 ## Milestone 0 — In progress
 
@@ -1068,4 +1068,51 @@ Checks run in a scratch copy of the repository:
   - the review build on an Android emulator;
   - the debug build on an iOS simulator.
 
-No release has been tagged in this repository yet.
+`v1.0.0` (commit `3787622`) was tagged on 30 November 2026. Google Play
+upload and Play-build acceptance are still open.
+
+## 1.0.1 remediation (10 December 2026)
+
+An end-to-end audit of v1.0.0 found defects to fix before a Play production
+rollout. Each fix is its own pull request, chained in this order. PRs
+#37 and #38 are merged; #39 onwards were open when this was written.
+
+| PR | Change |
+|---|---|
+| #37 | A Keystore error no longer erases the journal key; specific "Journal unavailable" causes with retry and confirmed erase (ADR 0018) |
+| #38 | Stopped, paused and not-yet-started medications produce no reminders or Today entries |
+| #39 | Reminders survive manual clock changes and app updates (ADR 0015 amended) |
+| #40 | Doses in a daylight-saving gap move forward instead of disappearing (ADR 0007 amended) |
+| #41 | Saved backups and exports are truncated and read back byte-for-byte |
+| #42 | About page: version, not-medical-advice statement, urgent-care guidance, licences |
+| #43 | Google Play gates: 16 KB alignment, target API 36, `.aab` catalogue check |
+| #44 | Regimens for "Other" forms; specific regimen error messages |
+| #45 | Test: restore into a populated journal replaces every table |
+| #46 | PDF in local time with UTC offset, readable labels, ongoing symptoms |
+| #47 | CSV byte-order mark and missing fields; dated export file names |
+| #48 | One unreadable row no longer stops the journal opening (ADR 0019) |
+| #49 | Readable marker numbers in dark theme; announced form errors |
+| #50 | Today refreshes over time; timeline cards link to medications |
+| #51 | Schema v4 and golden v4 backup fixtures |
+| #52 | Export progress and disabled buttons while busy |
+| #53 | PIN retry waits resist clock changes; countdown (ADR 0012 amended) |
+| #54 | Web demo Content Security Policy; readable demo names |
+
+Verified on the development Mac (10 December 2026): `flutter analyze` clean,
+146 Dart tests passing (the opt-in disk-exhaustion test skipped), 9 Kotlin
+JVM tests, Python catalogue and release-check tests, and the 4 Chrome
+browser tests. A locally built production APK and AAB (debug-signed, never
+installed) target and compile against API 36, and every native library is
+16 KB or 64 KB aligned.
+
+Not yet verified on a device (use the isolated `.devicetest` ID or an
+emulator, never an installation holding personal records):
+- a forced Keystore error shows the recoverable screen;
+- reminders after setting the clock and after an app update;
+- overwriting a larger backup in Files or Drive, then restoring it;
+- PIN waits after changing the clock;
+- TalkBack on the new notices and error messages.
+
+Left for owner decisions: snapshot retention and a pre-restore recovery
+point (ADR 0006 leaves retention open), closing legacy v1/v2 regimens, and
+serving CanvasKit from the demo host instead of `www.gstatic.com`.
