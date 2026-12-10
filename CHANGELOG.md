@@ -104,6 +104,13 @@
 - Kept one Timeline filter active at all times and added spacing between
   wrapped filter rows.
 
+### Documentation
+
+- Recorded the 24 November 2026 physical Android acceptance gates on a
+  Galaxy A14 5G: record and symptom history (#16, #18), and report,
+  backup, restore and deletion. The status and release-acceptance documents
+  now include this evidence.
+
 ### Tests
 
 - `test/fixtures/schema_v4.json` records the current schema, and a test

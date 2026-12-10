@@ -30,12 +30,12 @@ separately. iOS runtime and changes were outside this Android, web and host run.
 | BACKUP-01 | Android restored a password-only file into a distinct key in the release probe. | iOS to Android physical transfer. |
 | BACKUP-02 | Local Android archives open with file and password. | Android to iOS physical transfer. |
 | BACKUP-03 | Host authenticated tamper, wrong password, malformed and oversized headers, and every truncated prefix pass. Android release rejected a wrong password. Physical Android KDF results and artifact hash are in implementation status. | Low-memory Android and physical iOS coverage. |
-| BACKUP-04 | Typed confirmation and failed-write rollback are host tested. Earlier physical Android release replaced two fictional measurements with the selected one-measurement backup. | Additional Android providers and physical iOS cancellation and replace flow. |
+| BACKUP-04 | Typed confirmation and failed-write rollback passed on host. The Galaxy A14 5G preserved the live journal after cancellation and wrong password, then replaced it with an explicitly confirmed baseline. | Additional Android providers and physical iOS cancellation and replacement. |
 | BACKUP-05 | Host Flutter child was killed after deleting and inserting inside a restore transaction. The original reopened and retry passed. | Physical process interruption and replacement-device matrix. |
-| BACKUP-06 | Host tests and the Galaxy A14 document-picker round trip verified each original password and both rejected cross-pairings. Both physical runs cancelled at replacement preview. | Covered on Android API 35. |
+| BACKUP-06 | Host tests and Galaxy A14 5G document-picker round trips verified each original password and both rejected cross-pairings for two archives of the same journal. Both physical runs cancelled at replacement preview. | Covered on Android API 35. |
 | BACKUP-07 | Host v4 payload allowlist and authenticated injected-credential rejection passed. The physical Android backup probe restored into a different installation key. | Physical transfer with biometric and PIN enrollment on the source and fresh opt-in on destination. |
-| EXPORT-01 | Local 30-day PDF shipped in #25. Host tests cover pagination, content and versioned pain markers. The isolated release exercised Android PDF document/share UI. The Galaxy A14 saved a PDF to Downloads and inspection confirmed the skipped dose, measurement and distinct unconfirmed regimen. | Physical multi-page output and provider handoff across supported platforms. |
-| EXPORT-02 | Android Downloads export parsed correctly. Host tests cover escaping, time zones, revision links and canonical units. | iOS document handoff and additional locales. |
+| EXPORT-01 | Local 30-day PDF shipped in #25. The Galaxy A14 5G exported a readable four-page report with historical records and v2 pain markers, and native share handed it to Android Print for a readable local copy. A PDF saved to Downloads showed the skipped dose, measurement and distinct unconfirmed regimen. Host tests cover pagination, content and v1/v2 marker geometry. | Physical v1 output, direct release-cache file cleanup, additional providers and iOS. |
+| EXPORT-02 | Android Downloads export parsed correctly, including multiline and comma fields, timestamp metadata, revisions and canonical units. Host tests cover escaping and quote doubling, time zones, revision links and canonical units. | iOS document handoff and additional locales. |
 | ACCESS-01 | Host widgets cover body-region alternatives, narrow/landscape, 200% text, keyboard insets and PIN fallback. Earlier physical Android symptom save passed both navigation modes. | Complete physical TalkBack, VoiceOver and supported-OS matrix. |
 | PRIVACY-01 | The APK has no Internet permission. API 35 emulator saved a fictional measurement with airplane mode, Wi-Fi and mobile data off, landscape and 200% font scaling. Cold reopen retained the measurement. | Complete physical airplane-mode, process death and lifecycle matrix. |
 | PRIVACY-02 | Inspected the APK permission and backup configuration, the dependency tree and the Chrome release request trace. See [technical privacy](technical-privacy.md). | OEM transfer on second device, broader runtime capture and publisher store disclosures. |
@@ -47,3 +47,51 @@ comes from a local static server. Physical mobile browser and deployed
 HTTPS/PWA installation remain open. The new publisher upload key signed and verified the local Android bundle.
 Public policy hosting, store assets, Play track testing and production
 submission remain open. See the [Play submission draft](android-play-submission.md).
+
+## Android records and symptom history — 24 November 2026
+
+The isolated production release from
+`60e72dc89b08bac8c8e2f3a705f7cdd097e401ab` ran on the USB Galaxy A14 5G
+(SM-A146P, Android 15/API 35, A146PXXULEZJ3). The APK used the device-test
+override and verified application ID `com.repasscloud.healthjournal.devicetest`.
+SHA-256 `5dc23d49a63bfe5fbf45d99f9f7f051521155f0b00ec4cdcaf899e4388e0b0f6`.
+The source had no local application changes. All records entered were fictional.
+
+| Criterion | Hardware evidence | Automated evidence and remaining checks |
+|---|---|---|
+| CORE-01, CORE-02 / #16 | Created, renamed and reopened the catalogue item. The initial daily regimen created no administration. A confirmed linked Skip, revised regimen, and Taken correction survived offline force-stop and cold launch. Both dose entries, original linked time, amount, medication name and correction reason were inspectable. The manual measurement also survived. | Host keyed reopen, immutable regimen snapshots, failed related-write rollback, and encryption readiness tests passed. This run upgraded an empty device-test journal. Populated hardware upgrade and the broader supported-device matrix remain open. |
+| MAP-01, MAP-03 / #16 and #18 | Created two markers, edited symptom title and notes, moved and resized only the front marker, and reopened current and prior revisions offline. Both v2 views, the region change, 9% radius, severity and type were inspectable after restart. | Host tests asserted exact coordinates and area, preserved the unrelated marker and verified orientation and editor pinch alignment. Secure-window rendering prevents pixel capture, and the single-touch ADB harness did not establish hardware pinch alignment. PDF evidence belongs to the report gate. |
+| MAP-04 / #18 | Both saved marker views reported v2. | Historical v1 selection and rendering passed in host tests. No legacy fixture was loaded on this phone. |
+| ACCESS-01 / #18 | Created and edited the symptom at Android font scale 2.0 and used front/back body-region controls. | Widget semantics and large-text layout passed. Full TalkBack and broader device acceptance remain open. |
+| Timeline / #18 | Excluded the fixture with the November 23 filter and included it with November 24. The symptom filter showed the recorded severity range. With 23 fictional measurements, Show more events exposed the three older readings after the first 20. | The 160-entry fixture verified inclusive filtering, page boundaries, and descriptive weekly counts in the shared UI on host. Rich symptom metadata persistence and validation passed on host. |
+
+Static analysis and 23 focused tests passed. The full suite passed serially
+with 102 passed and one opt-in skip after an initial parallel run failed
+two process-death cases during the build. The detailed steps and result
+are in [implementation status](../IMPLEMENTATION_STATUS.md#physical-android-record-and-symptom-history-gate--2026-11-24).
+Issues #16 and #18 remain open for outstanding hardware and cross-platform
+criteria.
+
+## Android exports, portable backup, restore and deletion — 24 November 2026
+
+The Galaxy A14 5G (SM-A146P, Android 15/API 35, A146PXXULEZJ3) ran
+production flavor from `60e72dc89b08bac8c8e2f3a705f7cdd097e401ab`.
+The verified device-test package was `com.repasscloud.healthjournal.devicetest`.
+APK SHA-256 `5dc23d49a63bfe5fbf45d99f9f7f051521155f0b00ec4cdcaf899e4388e0b0f6`.
+The application source matched the revision. Local changes are acceptance
+documentation only. See the [implementation status](../IMPLEMENTATION_STATUS.md#physical-android-report-backup-restore-and-deletion-gate--2026-11-24)
+for fixture, methods and test details.
+
+| Issue and criterion | Physical Android evidence | Host coverage and open criteria |
+|---|---|---|
+| #8 / EXPORT-01, EXPORT-02 | DocumentsUI saved a four-page A4 PDF and a parseable CSV in a dedicated Downloads folder. All PDF pages were rendered and inspected. UTC dates, historical medication and symptom context, current and prior v2 front/back markers, CSV units and original timestamp metadata were verified. Android Print saved a second readable four-page copy locally via the share sheet. No provider grants remained after cold launch. | Direct cache file removal could not be observed in the non-debuggable release. Host report raster assertions cover precise saved v1 and v2 positions. Host CSV fixtures cover quotes, commas and multiline escaping. Physical v1 report output remains open. |
+| #9 / BACKUP-03 | Both exported archives authenticated only with their own password. Preview date and record counts agreed with the baseline. Header salts and nonces differed. | Format and bounds, authenticated tamper, malformed archive and truncation coverage on host. Earlier Galaxy release probe covered Argon2id timing. Other supported devices remain open. |
+| #10 / BACKUP-04, BACKUP-05 | Cancelling replacement and submitting the wrong password preserved the additional 86.43 kg reading across cold launch. Correct password plus typed `REPLACE` removed it. The post-replacement CSV matched the baseline byte for byte. | Host test kills the child after writes inside the replacement transaction and verifies original data plus a clean retry. The existing deterministic interruption fixture is host-only. Mid-transaction physical Android interruption and both iOS transfer directions remain open. |
+| #10 and #11 / BACKUP-06, BACKUP-07, local deletion | Settings cancellation and wrong PIN preserved the protected journal. Correct PIN and typed `ERASE` returned first run. The external PDF, CSV and both archives retained their SHA-256 hashes. First-run restore required only the archive and its password. Cold launch skipped the old PIN, and new CSV bytes matched the baseline. | Host verifies credential exclusion, independent keys and password pairing. The earlier Android probe compared independent installation keys. The production build exposes no key-comparison diagnostic. Physical iOS transfer and fresh biometric enrollment remain open. |
+
+Static analysis, 21 focused tests and the final serial full suite
+passed. The full suite ran 102 enabled tests and skipped one opt-in
+disk-exhaustion case. Earlier full runs encountered process-death test
+timeouts. The final serial run passed the restore and both migration
+interruption scenarios on host. Cross-platform criteria remain open,
+including physical transfers in both iOS directions.
