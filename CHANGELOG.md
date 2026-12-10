@@ -84,6 +84,11 @@
 
 ### Tests
 
+- `test/fixtures/schema_v4.json` records the current schema, and a test
+  fails if the live schema drifts from it without a version bump.
+- `test/fixtures/backup_v4.healthbak` is a fictional backup in the 1.0
+  format. A test restores it and checks every record, so future schema
+  changes must keep existing backups restorable.
 - A confirmed restore into a populated journal is checked to leave every
   table identical to the backup (no merged rows, settings or audit events),
   and an unconfirmed restore is checked to change nothing.
