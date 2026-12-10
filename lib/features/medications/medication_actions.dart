@@ -247,7 +247,16 @@ class _MedicationActionsState extends State<MedicationActions> {
                       'Revisions take effect now.'
                       '${widget.remindersAvailable ? '' : ' Reminders are unavailable in this build.'}',
                     ),
-                    if (error != null) Text(error!),
+                    if (error != null)
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          error!,
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -590,15 +599,24 @@ class _MedicationActionsState extends State<MedicationActions> {
                             update(() => occurrence = selected),
                       ),
                     if (unavailableLocalTime)
-                      const Text(
-                        'That local time does not exist. Choose another time.',
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          'That local time does not exist. Choose another time.',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
                       ),
                     const Text('Check for duplicates before confirming.'),
                     if (!validTime())
-                      Text(
-                        regimen == null ? 'Choose a time at or before now.' : 'Choose a time within the regimen dates and at or before now.',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          regimen == null ? 'Choose a time at or before now.' : 'Choose a time within the regimen dates and at or before now.',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                       ),
                   ],

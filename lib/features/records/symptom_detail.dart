@@ -200,8 +200,10 @@ class _SavedPainMap extends StatelessWidget {
                                   fit: BoxFit.scaleDown,
                                   child: Text(
                                     '$number',
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: journalOnSeverityColor(
+                                        Theme.of(context).brightness,
+                                      ),
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),

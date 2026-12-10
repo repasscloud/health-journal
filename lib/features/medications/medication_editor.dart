@@ -302,7 +302,16 @@ class _MedicationEditorState extends State<MedicationEditor> {
                 onChanged: (v) => setState(() => archived = v),
               ),
               const SizedBox(height: 16),
-              if (error != null) Text(error!),
+              if (error != null)
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
               FilledButton(
                 onPressed: saving
                     ? null

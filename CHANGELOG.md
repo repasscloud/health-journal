@@ -39,6 +39,11 @@
 - One damaged or unexpected stored entry no longer stops the whole Android
   journal from opening. Unreadable entries are skipped, left unchanged and
   kept in backups, and Today says how many could not be shown (ADR 0019).
+- Pain-marker numbers on saved maps and in the symptom form use dark text
+  on the light dark-theme severity colours, meeting WCAG AA contrast
+  (previously white on light fills, about 1.5–2:1).
+- Medication, regimen and dose-time errors are announced by TalkBack and
+  shown in the error colour.
 - Saved PDFs, CSVs and backups suggest a dated file name (for example
   `health-journal-report-2026-12-10.pdf`) instead of always offering to
   replace the previous file.
