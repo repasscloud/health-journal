@@ -58,7 +58,7 @@ class _AndroidJournalState extends State<AndroidJournal>
   Uint8List? _backupBytes;
   String? _backupMessage;
   final _messenger = GlobalKey<ScaffoldMessengerState>();
-  bool _exporting = false;
+  final _exporting = ValueNotifier(false);
   String? _exportResult;
   final _pin = JournalPin(const SecureInstallationKeyStore.journalPin());
   Timer? _idle, _reminderRefresh;
@@ -275,8 +275,8 @@ class _AndroidJournalState extends State<AndroidJournal>
 
   Future<void> _exportDocument(String method) async {
     final repository = _repository;
-    if (_exporting || _locked || repository == null) return;
-    setState(() => _exporting = true);
+    if (_exporting.value || _locked || repository == null) return;
+    _exporting.value = true;
     final csv = method == 'saveCsv';
     final format = csv ? 'CSV' : 'PDF';
     final share = method == 'sharePdf';
@@ -302,7 +302,7 @@ class _AndroidJournalState extends State<AndroidJournal>
           : 'Could not save the $format to the chosen location.';
     } finally {
       bytes?.fillRange(0, bytes.length, 0);
-      if (mounted) setState(() => _exporting = false);
+      if (mounted) _exporting.value = false;
       _showExportResult();
     }
   }
@@ -508,6 +508,7 @@ class _AndroidJournalState extends State<AndroidJournal>
     journalRemindersChannel.setMethodCallHandler(null);
     _backupBytes = null;
     _backupView.dispose();
+    _exporting.dispose();
     _biometricStatus.dispose();
     WidgetsBinding.instance.removeObserver(this);
     HardwareKeyboard.instance.removeHandler(_onKey);
@@ -555,6 +556,7 @@ class _AndroidJournalState extends State<AndroidJournal>
             onCsv: () => _exportDocument('saveCsv'),
             onPdf: () => _exportDocument('savePdf'),
             onShare: () => _exportDocument('sharePdf'),
+            busy: _exporting,
           ),
           backupSettings: _backupPage,
           reminderSettings: (_) =>
