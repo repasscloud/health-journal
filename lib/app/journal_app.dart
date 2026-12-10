@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/about_page.dart';
 import '../features/medications/medication_editor.dart';
 import '../features/medications/medication_actions.dart';
 import '../features/records/record_forms.dart';
@@ -940,8 +941,21 @@ class _JournalHomeState extends State<JournalHome> {
       ),
     ),
     const SizedBox(height: 16),
+    Card(
+      child: ListTile(
+        leading: const JournalIcon(Icons.info_outline),
+        title: const Text('About Health Journal'),
+        subtitle: const Text('Version, licences and important information'),
+        onTap: () => Navigator.push<void>(
+          context,
+          MaterialPageRoute(builder: (_) => const AboutJournalPage()),
+        ),
+      ),
+    ),
+    const SizedBox(height: 16),
     const Text(
-      'Health Journal records self-reported information and does not provide medical advice.',
+      'Health Journal records self-reported information and does not provide '
+      'medical advice. $journalUrgentCare',
     ),
   ];
 
