@@ -75,6 +75,19 @@ For a manual cross-check of a production APK:
 - verify the signer with `apksigner verify --print-certs`;
 - check the package ID with `apkanalyzer manifest application-id`.
 
+Before uploading, run the Google Play gates on the signed bundle:
+
+```sh
+python3 tool/android_release_check.py dist/vX.Y.Z/health-journal-X.Y.Z+N.aab
+```
+
+It fails if any 64-bit native library is not 16 KB page-aligned, or if the
+bundled RxTerms catalogue differs from `assets/rxterms/release.json`. On an
+APK it also checks `targetSdkVersion >= 36` and 16 KB zip alignment. Gradle
+refuses to build at all below target API 36. Checked on 10 December 2026 with
+a locally built, debug-signed production APK and AAB: all native libraries are
+16 KB or 64 KB aligned, and the target and compile SDK are 36.
+
 See the Flutter
 [Android signing and release instructions](https://docs.flutter.dev/deployment/android).
 

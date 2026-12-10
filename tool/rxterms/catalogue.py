@@ -199,7 +199,7 @@ def main():
     mode = parser.add_subparsers(dest="command", required=True)
     mode.add_parser("verify", help="Validate the pinned asset without network access")
     artifact = mode.add_parser("verify-artifact", help="Check the packaged asset bytes")
-    artifact.add_argument("artifact", type=Path, help="APK or Runner.app")
+    artifact.add_argument("artifact", type=Path, help="APK, AAB or Runner.app")
     refresh = mode.add_parser("refresh", help="Generate SQL and package the current release")
     refresh.add_argument("--work", type=Path, default=ROOT / "build/rxterms")
     refresh.add_argument("--database", type=Path, help="Use an owner-built database after validation")
@@ -210,9 +210,11 @@ def main():
     if args.command == "verify":
         validate(ASSET, json.loads(MANIFEST.read_text()))
     elif args.command == "verify-artifact":
-        if args.artifact.suffix == ".apk":
-            with ZipFile(args.artifact) as apk:
-                bundled = apk.read("assets/flutter_assets/assets/rxterms/catalogue.sqlite")
+        if args.artifact.suffix in {".apk", ".aab"}:
+            # An app bundle keeps the base module's assets under base/.
+            prefix = "base/" if args.artifact.suffix == ".aab" else ""
+            with ZipFile(args.artifact) as package:
+                bundled = package.read(f"{prefix}assets/flutter_assets/assets/rxterms/catalogue.sqlite")
         else:
             bundled = (args.artifact / "Frameworks/App.framework/flutter_assets/assets/rxterms/catalogue.sqlite").read_bytes()
         if digest(bundled) != json.loads(MANIFEST.read_text())["catalogue_sha256"]:

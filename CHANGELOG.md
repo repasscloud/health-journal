@@ -53,6 +53,10 @@
 
 ### Tests
 
+- `tool/android_release_check.py` checks an APK or AAB against the Google
+  Play gates (16 KB native alignment, target API 36, bundled catalogue) and
+  runs in CI. `catalogue.py verify-artifact` now accepts `.aab` files, and
+  Gradle refuses to build below target API 36.
 - Added checks for v2 asset selection, silhouette taps, anatomical laterality,
   and compatibility with v1 observations.
 - Added coverage for Timeline filter selection and wrapping, and updated the
