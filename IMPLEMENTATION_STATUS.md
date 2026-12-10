@@ -1003,6 +1003,175 @@ platform, hardware, transfer and publisher acceptance.
   commands, data provenance and license are documented in
   [ADR 0014](docs/adr/0014-bundled-rxterms-catalogue.md).
 
+## Physical Android record and symptom-history gate — 2026-11-24
+
+Issues #16 and #18 were checked from source revision
+`60e72dc89b08bac8c8e2f3a705f7cdd097e401ab` in
+`codex/android-record-history-gate`. The handset was a USB Galaxy A14 5G
+(SM-A146P, Android 15/API 35, build A146PXXULEZJ3), targeted by ADB serial
+`R9WW30CSG1K`. The existing device-test APK matched the retained RxTerms
+test artifact (SHA-256
+`12be3510a90072b10c917a3b5b8e56410bdde57e74c454f1874d6331b70bee86`).
+Its Today screen showed an empty journal. The normal production package was
+outside the device workflow.
+
+Host verification with Flutter 3.47.9 and Dart 3.13.7 passed static analysis
+and 23 focused tests. These exercised keyed reopen and ciphertext, atomic
+failure rollback, retained medication and regimen snapshots, independent
+front/back v1/v2 markers, symptom metadata and edit history, geometry through
+orientation and pinch zoom, body-region semantics, and inclusive date
+filtering, pagination and descriptive weekly counts using 160 fictional
+entries. A parallel full-suite run reported 100 passed, one opt-in skip and
+two process-death failures while the release build was active.
+The serial full-suite rerun passed all 102 enabled tests, with one opt-in
+disk-exhaustion test skipped. Both previously failing process-death cases
+passed on the serial run.
+
+The production-flavor release used
+`ORG_GRADLE_PROJECT_healthJournalDeviceTest=true` with the normal Dart entry
+point. APK manifest inspection confirmed `com.repasscloud.healthjournal.devicetest`
+before installation. APK SHA-256
+`5dc23d49a63bfe5fbf45d99f9f7f051521155f0b00ec4cdcaf899e4388e0b0f6`.
+The source matched the base revision. Local tracked changes are acceptance
+documentation only.
+
+- **Hardware, #16.** With airplane mode on and Wi-Fi and mobile data off,
+  created a fictional catalogue tablet and a daily 08:00 one-tablet regimen.
+  Dose history remained empty until explicitly confirming a linked Skip.
+  Revised the regimen to two tablets and corrected the Skip to Taken with
+  a reason. After force-stop and cold launch, the one-tablet original and
+  corrected entries, the linked 08:00 occurrence, original local time and
+  superseded status were preserved. Renamed the catalogue item and cold
+  launched again. Catalogue history showed both names, and the corrected
+  administration still displayed the original name and amount. The manual
+  71.4 kg measurement reopened unchanged.
+- **Hardware, #18.** At Android font scale 2.0, used the body-region buttons
+  to save a front torso marker (aching, 5/10) and back left-arm marker (sharp,
+  8/10), then edited the symptom title and notes and moved the front marker
+  to the head with a 9% radius. After offline cold launch, both current v2
+  marker descriptions and the original symptom and markers were present in
+  Edit history. The back marker label was identical across both revisions.
+  In landscape, the front heading and marker label retained v2, Head, type,
+  severity and the 9% radius. Timeline returned no matches for November 23
+  and displayed the November 24 records when cleared. An inclusive November
+  24 filter showed one symptom entry and the recorded 5–8/10 severity
+  range. The Measurements filter used 23 readings, including 22 entered
+  through the release form by ADB (81.01–81.22 kg). The first 20 ended at
+  81.03 kg. Show more events exposed 81.02 kg, 81.01 kg and the original
+  71.4 kg reading.
+- **Host only.** Exact normalized coordinates and area geometry, pointer
+  alignment through rotation and editor pinch zoom, historical v1 rendering,
+  full rich-field validation and persistence, and failed related-write
+  rollback. Android's secure window blocks pixel capture and the ADB UI
+  harness used single-touch input. Physical pixel alignment, pinch zoom
+  and a full TalkBack pass remain unverified.
+
+
+Restored and verified the original airplane-mode, Wi-Fi, mobile-data,
+rotation and font-scale settings. No accessibility service changes were
+made. No product defect requiring a code or test change was found in the
+completed checks. The isolated installation retains the fictional fixture.
+
+## Physical Android report, backup, restore and deletion gate — 2026-11-24
+
+Issues #8–#11 were checked in the `health-journal-android-gate` worktree
+on branch `codex/android-record-history-gate`, from revision
+`60e72dc89b08bac8c8e2f3a705f7cdd097e401ab`. The production release
+used the normal entry point and
+`ORG_GRADLE_PROJECT_healthJournalDeviceTest=true`. Before installing,
+`aapt2 dump packagename` confirmed
+`com.repasscloud.healthjournal.devicetest`. The APK SHA-256 was
+`5dc23d49a63bfe5fbf45d99f9f7f051521155f0b00ec4cdcaf899e4388e0b0f6`.
+The pulled prior fixture APK had the same hash. The USB handset was
+a Galaxy A14 5G (SM-A146P, Android 15/API 35, A146PXXULEZJ3, serial
+`R9WW30CSG1K`). All ADB device commands were serial-targeted. Local
+tracked edits are acceptance documentation. The original checkout and
+normal production package were left outside the device workflow.
+
+**#8, Android DocumentsUI and exported bytes.** Saved PDF and CSV through
+the Android document picker to the dedicated `Download/HJ-Export-Gate`
+folder. Poppler extracted and rendered all four A4 pages. The UTC range
+was October 26 through November 24. The PDF showed dated entries, page
+headers and numbering, both regimen amounts, original one-tablet dose
+facts, the superseded Skip and linked Taken correction. The symptom
+history showed current and previous versions with the v2 front head
+area, earlier v2 front torso point and unchanged v2 back left-arm point.
+Locations and area agreed with the saved CSV coordinates. The CSV
+parsed as 19 columns, preserved embedded newlines and weekday commas,
+canonical kg and tablet units, distinct UTC occurrence and recording
+times, and the original Adelaide zone and +630-minute offset.
+Host tests covered quote doubling and exact raster geometry of saved
+v1 and v2 markers. Hardware used v2 only.
+
+The native share sheet handed the report to Android Print. Save as PDF
+and Samsung's local folder picker wrote a separate copy under
+`Download/HJ-Export-Gate/Share`. Poppler read all four Letter pages.
+Extracted text differed from the original only in generation time, and
+the rendered map page retained its markers. After the handoff and after
+cold launch, Android listed no outstanding grants for the release report
+provider. Direct cache-file removal remains unverified because Android
+rejects `run-as` for this non-debuggable release and the build does not
+report cache file deletion. Restored the USB stay-awake setting to its
+original value of `0`.
+
+**#9 and #11, two backup passwords.** Saved two 8,937-byte archives of
+the same baseline through DocumentsUI. The archive headers had different
+salts and nonces. Both specified Argon2id at 32,768 KiB, three iterations
+and one lane. On the handset, each rejected the other's password and
+opened with its own. Both authenticated previews showed November 24,
+two catalogue items, two dose records, one symptom and 23 measurements.
+The catalogue count includes the retained RxTerms lookup sample with no
+linked dose. Earlier physical KDF timings remain in the backup probe
+evidence. Malformed, oversized, truncated and tampered archives were
+covered on host.
+
+**#10, populated replacement.** Entered a fictional 86.43 kg reading,
+cancelled an authenticated replacement and tried the other archive's
+password. A force-stop and cold launch showed all 24 measurements and
+the new reading. The Replace journal button was disabled until entering
+`REPLACE`. After successful replacement and another cold launch, the
+reading was absent and the baseline had 23 measurements again. A fresh
+CSV export after replacement was byte-identical to the original,
+including medication and symptom revisions and both views of the map.
+
+**#10 and #11, Settings erasure and first-run restore.** Configured a
+fictional journal PIN and confirmed it gated cold launch. Cancelled the
+typed erase dialog, then separately confirmed `ERASE` with a wrong PIN.
+After each attempt, the PIN still gated cold launch and the baseline
+reopened. The correct PIN plus `ERASE` closed the disposable process
+and returned both first-run choices. Recalculated SHA-256 for the
+original PDF, CSV and both backups before and after erasure. All four
+files were byte-identical. Restored through first run with one archive
+and its own password. Cold launch reopened the baseline without the
+prior journal PIN, and the newly exported CSV was byte-identical to
+the original. The two archives had been made before PIN enrollment.
+The host payload allowlist test rejects injected credentials, and the
+earlier physical backup probe compared distinct installation keys.
+The production release does not expose its Keystore values, so this
+run did not directly compare key bytes across the reset.
+
+**Interruption coverage.** The focused host run injected a failed
+replacement write and killed a child process after replacement writes
+inside the restore transaction. Reopening preserved the original
+encrypted journal and retry succeeded. The existing Android backup
+probe covers password-only round trip, distinct keys and KDF timing.
+It has no deterministic pause inside the replacement transaction. The
+physical checks used cold launches after cancellation, failure and
+successful commit. Mid-transaction Android process death remains open.
+
+**Host verification and disposition.** Flutter 3.47.9 and Dart 3.13.7
+passed `flutter analyze` and all 21 enabled focused tests. An initial
+full run timed out in two process-death tests. The first serial rerun
+timed out in three process-death tests while the host was under heavy
+load. A second serial rerun using
+`flutter test --no-pub --concurrency=1 --reporter expanded` passed all
+102 enabled tests, including restore interruption and both migration
+journal modes. The opt-in disk-exhaustion test was skipped.
+The verified device workflows required no product code changes. Local
+copies of the fixture's exports and host logs are in the ignored
+`build/android-export-gate/` directory. The handset retains the restored
+fictional fixture and its separately saved exports.
+
 ## Android publication preparation — 2026-11-30
 
 A Galaxy A14 5G (SM-A146P, Android 15/API 35, build
