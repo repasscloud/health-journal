@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -164,8 +166,27 @@ class _JournalHomeState extends State<JournalHome> {
   int _settingsRevision = 0;
   MeasurementUnits get units => _preferences.value.units;
 
+  /// When Today next changes on its own: the next scheduled dose becoming
+  /// overdue, or local midnight. Checked once a minute without rebuilding.
+  DateTime? _todayChangesAt;
+  Timer? _clock;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _clock = Timer.periodic(const Duration(minutes: 1), (_) {
+      final next = _todayChangesAt;
+      if (next != null && !DateTime.now().isBefore(next)) _redraw();
+    });
+    // The clock may have moved past several boundaries while in background.
+    _lifecycle = AppLifecycleListener(onResume: _redraw);
+  }
+
   @override
   void dispose() {
+    _clock?.cancel();
+    _lifecycle.dispose();
     _preferences.dispose();
     _savingPreferences.dispose();
     super.dispose();
@@ -207,6 +228,11 @@ class _JournalHomeState extends State<JournalHome> {
   ];
 
   JournalRepository get repository => widget.environment.repository!;
+
+  /// Rebuild for the passage of time only; the journal itself is unchanged.
+  void _redraw() {
+    if (mounted) setState(() {});
+  }
 
   void refresh() {
     widget.onJournalChanged?.call();
@@ -453,6 +479,12 @@ class _JournalHomeState extends State<JournalHome> {
             if (medication.schedulesAt(occurrence.at)) (medication, occurrence),
     ]..sort((a, b) => a.$2.at.compareTo(b.$2.at));
     final linked = occurrenceOutcomes(repository.administrations);
+    final midnight = DateTime(now.year, now.month, now.day + 1);
+    _todayChangesAt = [
+      for (final (_, occurrence) in scheduled)
+        if (occurrence.at.isAfter(now)) occurrence.at.toLocal(),
+      midnight,
+    ].reduce((a, b) => a.isBefore(b) ? a : b);
     final activity = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1110,6 +1142,12 @@ class _JournalHomeState extends State<JournalHome> {
     final time = TimeOfDay.fromDateTime(item.at.toLocal()).format(context);
     final text = Theme.of(context).textTheme;
     final notes = dose?.notes ?? symptom?.notes ?? '';
+    final medicationId = dose?.medicationId ?? schedule?.medicationId;
+    final medication = medicationId == null
+        ? null
+        : repository.medications
+              .where((item) => item.id == medicationId)
+              .firstOrNull;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -1180,6 +1218,11 @@ class _JournalHomeState extends State<JournalHome> {
                         ),
                       ),
                       child: const Text('View symptom details'),
+                    ),
+                  if (medication != null)
+                    TextButton(
+                      onPressed: () => openMedication(medication),
+                      child: Text('View ${medication.name}'),
                     ),
                 ],
               ),

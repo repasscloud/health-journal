@@ -44,6 +44,10 @@
   (previously white on light fills, about 1.5–2:1).
 - Medication, regimen and dose-time errors are announced by TalkBack and
   shown in the error colour.
+- Today updates on its own when a scheduled dose becomes overdue, at
+  midnight and when the app returns to the foreground, instead of showing
+  the state from when it was last opened.
+- Dose and regimen cards in the timeline link to their medication.
 - Saved PDFs, CSVs and backups suggest a dated file name (for example
   `health-journal-report-2026-12-10.pdf`) instead of always offering to
   replace the previous file.
