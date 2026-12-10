@@ -57,6 +57,9 @@
 
 ### Tests
 
+- A confirmed restore into a populated journal is checked to leave every
+  table identical to the backup (no merged rows, settings or audit events),
+  and an unconfirmed restore is checked to change nothing.
 - `tool/android_release_check.py` checks an APK or AAB against the Google
   Play gates (16 KB native alignment, target API 36, bundled catalogue) and
   runs in CI. `catalogue.py verify-artifact` now accepts `.aab` files, and
