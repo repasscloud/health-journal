@@ -83,6 +83,14 @@
 
 ### Changed
 
+- The Android build uses the Kotlin support built into Android Gradle
+  Plugin 9 instead of the deprecated `org.jetbrains.kotlin.android` plugin
+  path (`android.builtInKotlin` is now `true`, set explicitly so the
+  `flutter build` migrator does not re-add `false`), and configures the app
+  through the public `ApplicationExtension` DSL. Gradle runs with
+  `--enable-native-access=ALL-UNNAMED`, which silences the JDK restricted
+  method warnings. `android.newDsl=false` stays because the Flutter Gradle
+  plugin cannot yet apply under the new DSL.
 - IMPLEMENTATION_STATUS.md records the v1.0.0 tag and the 1.0.1
   remediation pull requests, with what was verified and what still needs a
   device.

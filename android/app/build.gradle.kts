@@ -1,6 +1,6 @@
 plugins {
     id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // Kotlin is built into AGP 9; the Flutter Gradle Plugin must be applied after AGP.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -19,7 +19,9 @@ require(!deviceTest || !frkReleaseSigning) {
     "The isolated device-test package cannot use distribution signing."
 }
 
-android {
+// Configured through the public DSL type rather than the `android {}` accessor,
+// which is typed to the legacy extension that AGP 10 removes.
+configure<com.android.build.api.dsl.ApplicationExtension> {
     namespace = "com.repasscloud.healthjournal"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
