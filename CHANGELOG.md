@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- Android secure storage no longer erases the journal key after a Keystore
+  error. The "Journal unavailable" screen now explains the specific cause and
+  offers retry or a confirmed erase before restoring a backup (ADR 0018).
+
 ### Added
 
 - Enabled encrypted single-profile record entry in Android production.
