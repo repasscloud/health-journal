@@ -8,6 +8,7 @@ import '../core/journal_open_failure.dart';
 import '../data/repositories/native_journal_repository.dart';
 import '../data/schema/journal_database.dart';
 import '../domain/reminder_plan.dart';
+import '../features/about_page.dart';
 import '../features/backup/backup_page.dart';
 import '../features/journal_unavailable.dart';
 import '../features/reminder_settings.dart';
@@ -617,6 +618,7 @@ class _AndroidJournalState extends State<AndroidJournal>
                         const Text(
                           'Your records stay on this device in encrypted storage. Health Journal records what you report and does not provide medical advice.',
                         ),
+                        const Text(journalUrgentCare),
                         FilledButton(
                           onPressed: _startFresh,
                           child: const Text('Start fresh'),

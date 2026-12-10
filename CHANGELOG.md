@@ -23,6 +23,11 @@
 
 ### Added
 
+- Settings → About Health Journal shows the app version, a plain statement
+  that the app is not a medical device or medical advice, urgent-care
+  guidance, the RxTerms attribution and open-source licences.
+- The first-run screen includes urgent-care guidance, and PDF reports carry a
+  "Self-reported record. Not medical advice." footer.
 - Enabled encrypted single-profile record entry in Android production.
 - Added optional Android journal PIN and app-switcher privacy.
 - Added opt-in Android regimen reminders and CSV document export.

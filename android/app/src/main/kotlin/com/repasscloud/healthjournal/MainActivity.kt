@@ -67,6 +67,14 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger,
+            "health_journal/app_info").setMethodCallHandler { call, result ->
+            if (call.method == "version") {
+                result.success("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            } else {
+                result.notImplemented()
+            }
+        }
         // Fictional review uses volatile data. Do not register
         // storage/key plugins or the protected-directory channel for this flavor.
         if (BuildConfig.FLAVOR == "review") return

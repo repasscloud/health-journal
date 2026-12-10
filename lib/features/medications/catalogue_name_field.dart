@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../data/catalogue/catalogue.dart';
+import '../about_page.dart';
 
 class CatalogueNameField extends StatefulWidget {
   const CatalogueNameField({
@@ -107,18 +108,9 @@ class _CatalogueNameFieldState extends State<CatalogueNameField> {
                           'RxTerms is a U.S. catalogue. You can enter any medication manually.',
                         ),
                         SizedBox(height: 12),
-                        Text(
-                          'This product uses publicly available data from the U.S. National Library '
-                          'of Medicine (NLM), National Institutes of Health, Department of Health and '
-                          'Human Services; NLM is not responsible for the product and does not '
-                          'endorse or recommend this or any other product.',
-                        ),
+                        Text(rxTermsAttribution),
                         SizedBox(height: 12),
-                        SelectableText(
-                          'Open Database License 1.0\n'
-                          'https://opendatacommons.org/licenses/odbl/1-0/\n\n'
-                          'https://github.com/repasscloud/health-journal/tree/main/assets/rxterms',
-                        ),
+                        SelectableText(rxTermsLicence),
                       ],
                     ),
                   ),

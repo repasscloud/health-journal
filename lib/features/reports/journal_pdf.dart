@@ -102,7 +102,7 @@ Future<Uint8List> journalPdf(
 
   paragraph('${date(start)} through ${date(end)} (UTC)');
   paragraph(
-    'Generated ${stamp(end)} from this local journal. Entries reflect self-reported observations. Regimens describe plans. Only explicitly recorded intake is shown as taken.',
+    'Generated ${stamp(end)} from this local journal. Entries reflect self-reported observations. Regimens describe plans. Only explicitly recorded intake is shown as taken. Health Journal does not interpret these entries or provide medical advice.',
   );
 
   section('Medications');
@@ -207,9 +207,15 @@ Future<Uint8List> journalPdf(
           style: const pw.TextStyle(fontSize: 16),
         ),
       ),
-      footer: (context) => pw.Align(
-        alignment: pw.Alignment.centerRight,
-        child: pw.Text('Page ${context.pageNumber} of ${context.pagesCount}'),
+      footer: (context) => pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text(
+            'Self-reported record. Not medical advice.',
+            style: const pw.TextStyle(fontSize: 9),
+          ),
+          pw.Text('Page ${context.pageNumber} of ${context.pagesCount}'),
+        ],
       ),
       build: (_) => body,
     ),
