@@ -29,6 +29,9 @@ Widget productionApp() => Platform.isAndroid
     ? const AndroidJournal()
     : const JournalApp(environment: AppEnvironment.nativePending());
 
+/// Native error code when a saved document does not read back byte-for-byte.
+const unverifiedDocument = 'document_unverified';
+
 class AndroidJournal extends StatefulWidget {
   const AndroidJournal({super.key});
 
@@ -201,8 +204,12 @@ class _AndroidJournalState extends State<AndroidJournal>
       if (!mounted || _locked) return;
       final saved = await _documents.invokeMethod<bool>('saveBackup', bytes);
       if (saved == true) {
-        _backupMessage = 'Backup saved to the chosen location.';
+        _backupMessage = 'Backup saved to the chosen location and checked.';
       }
+    } on PlatformException catch (error) {
+      _backupMessage = error.code == unverifiedDocument
+          ? 'The backup file did not save correctly and may be incomplete. Save it again with a new file name and keep your previous backup.'
+          : 'Could not save the backup.';
     } catch (_) {
       _backupMessage = 'Could not save the backup.';
     } finally {
@@ -282,6 +289,12 @@ class _AndroidJournalState extends State<AndroidJournal>
       _exportResult = accepted == true && !share
           ? '$format saved to the chosen location.'
           : null;
+    } on PlatformException catch (error) {
+      _exportResult = share
+          ? 'Could not open Android sharing for the PDF.'
+          : error.code == unverifiedDocument
+          ? 'The $format did not save correctly. Save it again with a new file name.'
+          : 'Could not save the $format to the chosen location.';
     } catch (_) {
       _exportResult = share
           ? 'Could not open Android sharing for the PDF.'

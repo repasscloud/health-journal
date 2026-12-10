@@ -17,6 +17,9 @@
 - A scheduled dose whose time falls in a daylight-saving gap (for example
   02:30 on the spring-forward day) now moves forward by the gap instead of
   disappearing from Today and reminders.
+- Android backups, PDFs and CSVs are written in truncating mode and read
+  back to confirm every byte before success is reported. Replacing a larger
+  existing file could previously leave a corrupt backup on some providers.
 
 ### Added
 
