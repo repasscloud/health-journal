@@ -31,6 +31,14 @@
   and no longer print internal entry, plan or slot identifiers.
 - The timeline no longer labels every regimen "unconfirmed", and searching
   "Unconfirmed" now finds unconfirmed doses.
+- CSV exports start with a UTF-8 byte-order mark so Excel shows °C, µg and
+  accented text correctly. Medication rows now include generic name, brand,
+  reason, prescriber and paused/stopped dates, and `occurred_utc` holds the
+  start date rather than the date the entry was added. Symptom rows include
+  the pattern. Columns are documented in docs/csv-export.md.
+- Saved PDFs, CSVs and backups suggest a dated file name (for example
+  `health-journal-report-2026-12-10.pdf`) instead of always offering to
+  replace the previous file.
 
 ### Added
 

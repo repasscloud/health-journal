@@ -36,7 +36,9 @@ void main() {
           notes: '  =SUM(1,2)\nFictional text',
         ),
       );
-      final csv = utf8.decode(journalCsv(repository));
+      final bytes = journalCsv(repository);
+      expect(bytes.take(3), [0xEF, 0xBB, 0xBF], reason: 'UTF-8 BOM for Excel');
+      final csv = utf8.decode(bytes.skip(3).toList());
       expect(csv, startsWith('"record_type","id","related_id","occurred_utc"'));
       expect(csv, contains('"Fictional ""label"", with comma"'));
       expect(csv, contains('''"'  =SUM(1,2)\nFictional text"'''));
@@ -48,4 +50,50 @@ void main() {
       expect(csv, endsWith('\r\n'));
     },
   );
+
+  test('CSV medication rows carry every detail and the start date', () {
+    final repository = DemoRepository();
+    repository.saveMedication(
+      Medication(
+        id: 'fictional-detailed',
+        name: 'Fictional detailed',
+        strength: '5',
+        strengthUnit: 'µg',
+        form: 'Tablet',
+        genericName: 'Fictional generic',
+        brand: 'Fictional brand',
+        reason: 'Fictional reason',
+        prescribedBy: 'Fictional prescriber',
+        createdAt: DateTime.utc(2026, 12, 1),
+        startedAt: DateTime.utc(2026, 11, 1),
+        stoppedAt: DateTime.utc(2026, 12, 5),
+      ),
+    );
+    repository.addSymptom(
+      SymptomEntry(
+        id: 'fictional-pattern',
+        title: 'Fictional pattern',
+        onsetAt: DateTime.utc(2026, 12, 1),
+        recordedAt: DateTime.utc(2026, 12, 1),
+        pattern: 'intermittent',
+      ),
+    );
+    final csv = utf8.decode(journalCsv(repository).skip(3).toList());
+    final row = csv
+        .split('\r\n')
+        .firstWhere((line) => line.contains('fictional-detailed'));
+    expect(row, contains('"2026-11-01T00:00:00.000Z"'));
+    for (final expected in [
+      'Strength: 5 µg',
+      'Generic name: Fictional generic',
+      'Brand: Fictional brand',
+      'Reason: Fictional reason',
+      'Prescribed by: Fictional prescriber',
+      'Stopped: 2026-12-05T00:00:00.000Z',
+      'Added to journal: 2026-12-01T00:00:00.000Z',
+    ]) {
+      expect(csv, contains(expected));
+    }
+    expect(csv, contains('Pattern: intermittent'));
+  });
 }

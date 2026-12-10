@@ -5,8 +5,10 @@ import '../../data/repositories/journal_repository.dart';
 import '../../domain/records.dart';
 
 /// A UTF-8 export with canonical units and the original facts for revisions.
+/// It starts with a byte-order mark so spreadsheet apps such as Excel read
+/// °C, µg and non-English text correctly. Columns: docs/csv-export.md.
 Uint8List journalCsv(JournalRepository repository) {
-  final text = StringBuffer();
+  final text = StringBuffer('\uFEFF');
   void row(List<Object?> cells) {
     text.writeAll(cells.map(_cell), ',');
     text.write('\r\n');
@@ -80,20 +82,34 @@ Uint8List journalCsv(JournalRepository repository) {
     for (final item in repository.medicationHistory)
       ('medication_revision', item),
   ]) {
+    String when(DateTime? at) => at?.toUtc().toIso8601String() ?? '';
     entry(
       type,
       medication.id,
-      occurred: medication.createdAt,
+      // The date the person started the medication, when they gave one.
+      occurred: medication.startedAt,
       recorded: medication.updatedAt,
       label: medication.name,
       status: medication.archived ? 'archived' : 'listed',
-      notes: [
-        medication.strength,
-        medication.strengthUnit,
-        medication.form,
-        medication.instructions,
-        medication.notes,
-      ].where((value) => value.isNotEmpty).join('\n'),
+      notes: _labelled([
+        (
+          'Strength',
+          [
+            medication.strength,
+            medication.strengthUnit,
+          ].where((value) => value.isNotEmpty).join(' '),
+        ),
+        ('Form', medication.form),
+        ('Generic name', medication.genericName),
+        ('Brand', medication.brand),
+        ('Reason', medication.reason),
+        ('Prescribed by', medication.prescribedBy),
+        ('Directions', medication.instructions),
+        ('Paused', when(medication.pausedAt)),
+        ('Stopped', when(medication.stoppedAt)),
+        ('Added to journal', when(medication.createdAt)),
+        ('Notes', medication.notes),
+      ]),
     );
   }
   for (final regimen in repository.regimens) {
@@ -152,6 +168,8 @@ Uint8List journalCsv(JournalRepository repository) {
       severity: item.severity,
       notes: [
         if (item.endAt case final end?) 'Ended ${end.toIso8601String()}',
+        if (item.pattern case final pattern? when pattern.isNotEmpty)
+          'Pattern: $pattern',
         item.category,
         item.triggers,
         item.relief,
@@ -200,6 +218,11 @@ Uint8List journalCsv(JournalRepository repository) {
   }
   return utf8.encode(text.toString());
 }
+
+String _labelled(List<(String, String)> fields) => [
+  for (final (label, value) in fields)
+    if (value.trim().isNotEmpty) '$label: $value',
+].join('\n');
 
 final _formula = RegExp(r'^[=+\-@\t\r\n]');
 
