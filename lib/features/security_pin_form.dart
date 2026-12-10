@@ -124,54 +124,9 @@ class _JournalPinFormState extends State<JournalPinForm> {
       _busy = true;
       _error = null;
     });
-    var confirmed = false;
-    final approved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, updateDialog) => AlertDialog(
-          scrollable: true,
-          title: const Text('Erase Health Journal data?'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
-            children: [
-              const Text(
-                'This permanently erases your local journal, PIN, settings and reminders. Exported PDFs, CSV files and backups, including copies held by document providers, stay at their chosen locations. Backups still require their original password.',
-              ),
-              const Text(
-                'Type ERASE to confirm. Reopen the app to start fresh or restore a backup.',
-              ),
-              TextField(
-                decoration: const InputDecoration(labelText: 'Type ERASE'),
-                autocorrect: false,
-                enableSuggestions: false,
-                onChanged: (value) =>
-                    updateDialog(() => confirmed = value == 'ERASE'),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.error,
-                foregroundColor: Theme.of(context).colorScheme.onError,
-              ),
-              onPressed: confirmed
-                  ? () => Navigator.pop(dialogContext, true)
-                  : null,
-              child: const Text('Erase app data'),
-            ),
-          ],
-        ),
-      ),
-    );
+    final approved = await confirmJournalErase(context);
     if (!mounted) return;
-    if (approved == true) {
+    if (approved) {
       try {
         final accepted = eraseWithPin == null
             ? await erase!()
@@ -294,4 +249,56 @@ class _JournalPinFormState extends State<JournalPinForm> {
       ),
     ),
   );
+}
+
+/// Typed ERASE confirmation shared by the lock screen, Settings and the
+/// journal-unavailable recovery screen. Returns true only after typed approval.
+Future<bool> confirmJournalErase(BuildContext context) async {
+  var confirmed = false;
+  final approved = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (context, updateDialog) => AlertDialog(
+        scrollable: true,
+        title: const Text('Erase Health Journal data?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            const Text(
+              'This permanently erases your local journal, PIN, settings and reminders. Exported PDFs, CSV files and backups, including copies held by document providers, stay at their chosen locations. Backups still require their original password.',
+            ),
+            const Text(
+              'Type ERASE to confirm. Reopen the app to start fresh or restore a backup.',
+            ),
+            TextField(
+              decoration: const InputDecoration(labelText: 'Type ERASE'),
+              autocorrect: false,
+              enableSuggestions: false,
+              onChanged: (value) =>
+                  updateDialog(() => confirmed = value == 'ERASE'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: confirmed
+                ? () => Navigator.pop(dialogContext, true)
+                : null,
+            child: const Text('Erase app data'),
+          ),
+        ],
+      ),
+    ),
+  );
+  return approved == true;
 }

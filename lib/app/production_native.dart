@@ -4,10 +4,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/journal_open_failure.dart';
 import '../data/repositories/native_journal_repository.dart';
 import '../data/schema/journal_database.dart';
 import '../domain/reminder_plan.dart';
 import '../features/backup/backup_page.dart';
+import '../features/journal_unavailable.dart';
 import '../features/reminder_settings.dart';
 import '../features/reports/journal_csv.dart';
 import '../features/reports/journal_export.dart';
@@ -63,6 +65,7 @@ class _AndroidJournalState extends State<AndroidJournal>
   NativeJournalRepository? _repository;
   bool _busy = true;
   bool _failed = false;
+  JournalOpenFailure _failure = JournalOpenFailure.unknown;
 
   @override
   void initState() {
@@ -78,7 +81,19 @@ class _AndroidJournalState extends State<AndroidJournal>
 
   Future<void> _checkPin() async {
     await _prepare(() async {
-      _pinEnabled = await _pin.isEnabled();
+      try {
+        _pinEnabled = await _pin.isEnabled();
+      } on FormatException {
+        throw JournalOpenException(
+          JournalOpenFailure.lockSettingsUnreadable,
+          'App lock settings are unreadable. The journal was not changed.',
+        );
+      } on Exception {
+        throw JournalOpenException(
+          JournalOpenFailure.keyStoreUnavailable,
+          'App lock settings could not be read. The journal was not changed.',
+        );
+      }
       _locked = _pinEnabled;
       await _refreshBiometrics();
       if (!_locked) await _openDatabase();
@@ -234,6 +249,7 @@ class _AndroidJournalState extends State<AndroidJournal>
             _repository = null;
             _database = null;
             _failed = true;
+            _failure = JournalOpenFailure.unknown;
             _backupOpen = false;
             _backupBytes = null;
           });
@@ -460,11 +476,12 @@ class _AndroidJournalState extends State<AndroidJournal>
   Future<void> _prepare(Future<void> Function() operation) async {
     try {
       await operation();
-    } catch (_) {
+    } catch (error) {
       final database = _database;
       _database = null;
       if (database != null) await database.close();
       _failed = true;
+      _failure = JournalOpenException.classify(error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -560,44 +577,46 @@ class _AndroidJournalState extends State<AndroidJournal>
                   ? const CircularProgressIndicator(
                       semanticsLabel: 'Opening encrypted journal',
                     )
+                  : _failed
+                  ? JournalUnavailable(
+                      failure: _failure,
+                      onRetry: () {
+                        setState(() {
+                          _failed = false;
+                          _busy = true;
+                        });
+                        unawaited(_checkPin());
+                      },
+                      onErase: () async =>
+                          _failed &&
+                          await _appReset.invokeMethod<bool>('eraseAppData') ==
+                              true,
+                    )
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 16,
                       children: [
                         Text(
-                          _failed
-                              ? 'Journal unavailable'
-                              : 'Your private journal',
+                          'Your private journal',
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
-                        Text(
-                          _failed
-                              ? 'The encrypted journal could not be opened. Unlock your device and try again.'
-                              : 'Your records stay on this device in encrypted storage. Health Journal records what you report and does not provide medical advice.',
+                        const Text(
+                          'Your records stay on this device in encrypted storage. Health Journal records what you report and does not provide medical advice.',
                         ),
                         FilledButton(
-                          onPressed: _failed
-                              ? () {
-                                  setState(() {
-                                    _failed = false;
-                                    _busy = true;
-                                  });
-                                  unawaited(_checkPin());
-                                }
-                              : _startFresh,
-                          child: Text(_failed ? 'Try again' : 'Start fresh'),
+                          onPressed: _startFresh,
+                          child: const Text('Start fresh'),
                         ),
-                        if (!_failed)
-                          Builder(
-                            builder: (context) => OutlinedButton(
-                              onPressed: () => Navigator.push<void>(
-                                context,
-                                MaterialPageRoute(builder: _backupPage),
-                              ),
-                              child: const Text('Restore existing backup'),
+                        Builder(
+                          builder: (context) => OutlinedButton(
+                            onPressed: () => Navigator.push<void>(
+                              context,
+                              MaterialPageRoute(builder: _backupPage),
                             ),
+                            child: const Text('Restore existing backup'),
                           ),
+                        ),
                       ],
                     ),
             ),

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../../core/installation_key.dart';
+import '../../core/journal_open_failure.dart';
 import '../../data/schema/journal_database.dart';
 import 'encrypted_database.dart';
 import 'migration_snapshot.dart';
@@ -79,7 +80,10 @@ final class NativeStore {
           (file) => file.uri.pathSegments.last.startsWith('pre-upgrade-v'),
         );
     if (exists && !file.existsSync()) {
-      throw StateError('Journal is missing. Existing recovery data retained.');
+      throw JournalOpenException(
+        JournalOpenFailure.journalMissing,
+        'Journal is missing. Existing recovery data retained.',
+      );
     }
     final key = await InstallationKeyService(keys).load(databaseExists: exists);
     try {
@@ -91,11 +95,15 @@ final class NativeStore {
             version != 2 &&
             version != 3 &&
             version != JournalDatabase.currentSchemaVersion) {
-          throw StateError('Unsupported schema. Existing records retained.');
+          throw JournalOpenException(
+            JournalOpenFailure.unsupportedSchema,
+            'Unsupported schema. Existing records retained.',
+          );
         }
         if (db.select('PRAGMA quick_check').single.values.single != 'ok' ||
             db.select('PRAGMA foreign_key_check').isNotEmpty) {
-          throw StateError(
+          throw JournalOpenException(
+            JournalOpenFailure.validationFailed,
             'Database validation failed. Existing records retained.',
           );
         }
