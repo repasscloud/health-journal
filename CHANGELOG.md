@@ -14,6 +14,9 @@
 - Android reminders now survive a manual clock change and an app update:
   the private reminder queue is replayed instead of cleared. A time-zone
   change still recalculates reminders.
+- A scheduled dose whose time falls in a daylight-saving gap (for example
+  02:30 on the spring-forward day) now moves forward by the gap instead of
+  disappearing from Today and reminders.
 
 ### Added
 
