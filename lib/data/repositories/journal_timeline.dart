@@ -1,3 +1,4 @@
+import '../../domain/display_labels.dart';
 import '../../domain/medication.dart';
 import '../../domain/records.dart';
 import '../../domain/regimen.dart';
@@ -18,14 +19,14 @@ List<TimelineItem> journalTimeline({
                 e.id,
                 e.occurredAt,
                 'medication',
-                '${e.medicationNameSnapshot} • ${e.status.name} • ${e.amount} ${e.unit}${correctedIds.contains(e.id) ? ' • superseded' : ''}${e.correctsId != null ? ' • correction' : ''}',
+                '${e.medicationNameSnapshot} • ${e.status.label} • ${journalQuantity(e.amount)} ${e.unit}${correctedIds.contains(e.id) ? ' • superseded' : ''}${e.correctsId != null ? ' • correction' : ''}',
               ),
             for (final r in regimens)
               TimelineItem(
                 r.id,
                 r.effectiveFrom,
                 'schedule',
-                '${regimenName(r)} • ${r.kind.name} • ${r.amount} ${r.unit} • unconfirmed',
+                '${regimenName(r)} • ${r.kind.label} • ${journalQuantity(r.amount)} ${r.unit} • plan',
               ),
             for (final s in symptoms)
               TimelineItem(

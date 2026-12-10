@@ -3,17 +3,33 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../data/repositories/journal_repository.dart';
+import '../../domain/display_labels.dart';
 import '../../domain/records.dart';
+import '../medications/medication_forms.dart';
 
-/// The report includes the current UTC calendar date and the 29 preceding
-/// dates. Events dated after generation are excluded.
+Duration _deviceOffset(DateTime at) => at.toLocal().timeZoneOffset;
+
+/// The report includes the current local calendar date and the 29 preceding
+/// local dates. Events dated after generation are excluded. Times print in
+/// the device's local time with their UTC offset, so a reader sees the clock
+/// time the person lived, not UTC.
 Future<Uint8List> journalPdf(
   JournalRepository repository, {
   required DateTime generatedAt,
   AssetBundle? assets,
+  Duration Function(DateTime utc) offsetAt = _deviceOffset,
 }) async {
   final end = generatedAt.toUtc();
-  final start = DateTime.utc(end.year, end.month, end.day - 29);
+  final localEnd = end.add(offsetAt(end));
+  final firstDay = DateTime.utc(
+    localEnd.year,
+    localEnd.month,
+    localEnd.day - 29,
+  );
+  // Local midnight of the first day, resolved with that day's own offset.
+  final start = firstDay.subtract(
+    offsetAt(firstDay.subtract(offsetAt(firstDay))),
+  );
   bool within(DateTime at) => !at.isBefore(start) && !at.isAfter(end);
 
   // Capture one consistent view of the journal before loading any assets.
@@ -25,8 +41,9 @@ Future<Uint8List> journalPdf(
     for (final item in repository.symptoms)
       if (within(item.onsetAt) ||
           within(item.updatedAt) ||
+          // Began earlier and was still ongoing (or ended) inside the window.
           (item.onsetAt.isBefore(start) &&
-              (item.endAt != null && !item.endAt!.isBefore(start))))
+              (item.endAt == null || !item.endAt!.isBefore(start))))
         item,
   ];
   final previousSymptoms = {
@@ -96,11 +113,25 @@ Future<Uint8List> journalPdf(
     body.add(pw.Header(level: 1, text: title));
   }
 
-  String stamp(DateTime at) =>
-      '${at.toUtc().toIso8601String().substring(0, 16).replaceFirst('T', ' ')} UTC';
-  String date(DateTime at) => at.toIso8601String().split('T').first;
+  String stamp(DateTime at) {
+    final offset = offsetAt(at.toUtc());
+    final local = at.toUtc().add(offset);
+    final minutes = offset.inMinutes.abs();
+    final sign = offset.isNegative ? '-' : '+';
+    final zone =
+        'UTC$sign${(minutes ~/ 60).toString().padLeft(2, '0')}:'
+        '${(minutes % 60).toString().padLeft(2, '0')}';
+    return '${local.toIso8601String().substring(0, 16).replaceFirst('T', ' ')} ($zone)';
+  }
 
-  paragraph('${date(start)} through ${date(end)} (UTC)');
+  String date(DateTime day) => day.toIso8601String().split('T').first;
+  String amount(double value, String unit) =>
+      '${journalQuantity(value)} ${doseUnitLabel(unit, value)}';
+
+  paragraph(
+    '${date(firstDay)} through ${date(localEnd)} · times are local to this '
+    'device with their UTC offset',
+  );
   paragraph(
     'Generated ${stamp(end)} from this local journal. Entries reflect self-reported observations. Regimens describe plans. Only explicitly recorded intake is shown as taken. Health Journal does not interpret these entries or provide medical advice.',
   );
@@ -114,7 +145,7 @@ Future<Uint8List> journalPdf(
     if (medication == null) continue;
     paragraph(
       [
-        '${medication.name} · catalogue${medication.archived ? ' · archived' : ''}',
+        '${medication.name}${medication.archived ? ' · archived' : ''}',
         [
           medication.form,
           medication.strength,
@@ -125,23 +156,21 @@ Future<Uint8List> journalPdf(
   }
   for (final plan in regimens) {
     paragraph(
-      '${catalogue[plan.medicationId]?.name ?? plan.medicationId} — plan ${plan.id}\n'
-      '${plan.amount} ${plan.unit} · ${plan.kind.name} · from ${stamp(plan.effectiveFrom)}'
+      '${catalogue[plan.medicationId]?.name ?? 'Unknown medication'} — plan\n'
+      '${amount(plan.amount, plan.unit)} · ${plan.kind.label} · from ${stamp(plan.effectiveFrom)}'
       '${plan.effectiveTo == null ? '' : ' until ${stamp(plan.effectiveTo!)}'}\n'
-      '${plan.rules.map((rule) => '${rule.localTime} (weekdays ${(rule.weekdays.toList()..sort()).join(", ")})').join("; ")}'
-      '${plan.rules.isEmpty ? '' : ' · device local · weekdays 1 = Monday'}\n'
+      '${plan.rules.map((rule) => '${rule.localTime} ${_weekdays(rule.weekdays)}').join('; ')}\n'
       '${plan.instructions}',
     );
   }
   for (final dose in doses) {
     paragraph(
-      '${stamp(dose.occurredAt)} · ${dose.medicationNameSnapshot} · ${dose.status.name} · ${dose.amount} ${dose.unit}\n'
-      'Recorded ${stamp(dose.recordedAt)} · entry ${dose.id}'
-      '${corrected.contains(dose.id) ? ' · superseded' : ''}'
-      '${dose.correctsId == null ? '' : ' · corrects ${dose.correctsId}: ${dose.correctionReason}'}\n'
-      '${dose.originalZoneLabel == null ? 'Original time zone unavailable' : '${dose.originalZoneLabel} · UTC offset ${dose.originalOffsetMinutes} min'}'
-      '${dose.intendedAt == null ? '' : '\nScheduled ${stamp(dose.intendedAt!)} · slot ${dose.occurrenceKey}'}'
-      '${dose.regimenId == null ? '' : '\nRegimen ${dose.regimenId}'}\n'
+      '${stamp(dose.occurredAt)} · ${dose.medicationNameSnapshot} · ${dose.status.label} · ${amount(dose.amount, dose.unit)}\n'
+      'Recorded ${stamp(dose.recordedAt)}'
+      '${corrected.contains(dose.id) ? ' · superseded by a correction' : ''}'
+      '${dose.correctsId == null ? '' : ' · correction: ${dose.correctionReason}'}'
+      '${dose.originalZoneLabel == null ? '' : '\nRecorded in ${dose.originalZoneLabel}'}'
+      '${dose.intendedAt == null ? '' : '\nScheduled for ${stamp(dose.intendedAt!)}'}\n'
       '${dose.notes}',
     );
   }
@@ -157,7 +186,7 @@ Future<Uint8List> journalPdf(
       ...previousSymptoms[symptom.id]!,
     ].indexed) {
       paragraph(
-        '${item.title} · ${index == 0 ? 'current' : 'previous revision'} · entry ${item.id}\n'
+        '${item.title} · ${index == 0 ? (item.endAt == null ? 'current · ongoing' : 'current') : 'previous revision'}\n'
         'Onset ${stamp(item.onsetAt)}'
         '${item.endAt == null ? '' : ' · ended ${stamp(item.endAt!)}'}\n'
         'Recorded ${stamp(item.recordedAt)} · revision ${stamp(item.updatedAt)}'
@@ -190,7 +219,7 @@ Future<Uint8List> journalPdf(
         : measurement == null
         ? item.text
         : '${measurement.display} · ${measurement.source} · recorded ${stamp(measurement.recordedAt)}';
-    paragraph('${stamp(item.at)} · ${item.type} · $description');
+    paragraph('${stamp(item.at)} · ${journalLabel(item.type)} · $description');
   }
 
   final pdf = pw.Document(title: 'Health Journal — 30-day report');
@@ -221,6 +250,12 @@ Future<Uint8List> journalPdf(
     ),
   );
   return pdf.save();
+}
+
+String _weekdays(Set<int> days) {
+  if (days.length == 7) return 'every day';
+  const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  return (days.toList()..sort()).map((day) => names[day - 1]).join(', ');
 }
 
 List<String> _wordParts(String word) => word.runes.length <= 32

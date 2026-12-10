@@ -79,7 +79,11 @@ void main() {
           ],
         ),
       );
-      final bytes = await journalPdf(repo, generatedAt: end);
+      final bytes = await journalPdf(
+        repo,
+        generatedAt: end,
+        offsetAt: (_) => Duration.zero,
+      );
       final raw = String.fromCharCodes(bytes);
       expect(raw, startsWith('%PDF-'));
       expect(RegExp(r'/Type\s*/Page\b').allMatches(raw).length, greaterThan(3));
@@ -104,7 +108,8 @@ void main() {
           'Area radius 7.0%',
           'sharp · 8/10',
           'previous revision',
-          'corrects review-event-fixed',
+          'correction: Status corrected after review',
+          '(UTC+00:00)',
           'superseded',
           'Dated timeline',
           'End of long note',
@@ -112,6 +117,15 @@ void main() {
           'Page 1 of',
         ]) {
           expect(report, contains(expected));
+        }
+        // Internal identifiers and enum names are not for clinicians.
+        for (final internal in [
+          'review-event-fixed',
+          'review-regimen',
+          'review-symptom',
+          ' unknown ',
+        ]) {
+          expect(report, isNot(contains(internal)), reason: internal);
         }
         expect(report, isNot(contains('Excluded old entry')));
         expect(report, isNot(contains('Excluded future entry')));
@@ -143,15 +157,15 @@ void main() {
         ];
         // Raster geometry on the versioned silhouettes, at 1 px per PDF point.
         // The saved 7% radius is visibly wider than the v1 point glyph.
-        final v2 = markerPixels(240, 272);
-        final v1 = markerPixels(495, 525);
+        final v2 = markerPixels(115, 150);
+        final v1 = markerPixels(385, 415);
         int span(List<(int, int)> points) => points.last.$1 - points.first.$1;
         expect(v2, isNotEmpty);
         v2.sort((a, b) => a.$1.compareTo(b.$1));
         v1.sort((a, b) => a.$1.compareTo(b.$1));
         expect(span(v2), greaterThan(span(v1) + 4));
         expect(v1.length, greaterThan(5));
-        for (final (pixels, x, y) in [(v2, 183.3, 256), (v1, 177.0, 511)]) {
+        for (final (pixels, x, y) in [(v2, 183.3, 131.6), (v1, 177.0, 400.5)]) {
           expect(
             pixels.map((p) => p.$1).reduce((a, b) => a + b) / pixels.length,
             closeTo(x, 1),
@@ -168,4 +182,51 @@ void main() {
       }
     },
   );
+
+  test('report uses local days and times with the UTC offset', () async {
+    if (!hasPoppler) return;
+    final repo = DemoRepository();
+    // 2026-11-20 14:00 UTC is 2026-11-21 01:00 at UTC+11.
+    repo.addSymptom(
+      SymptomEntry(
+        id: 'fictional-ongoing',
+        title: 'Fictional ongoing ache',
+        onsetAt: DateTime.utc(2026, 9, 1),
+        recordedAt: DateTime.utc(2026, 9, 1),
+      ),
+    );
+    repo.addSymptom(
+      SymptomEntry(
+        id: 'fictional-ended',
+        title: 'Fictional ended before window',
+        onsetAt: DateTime.utc(2026, 9, 1),
+        endAt: DateTime.utc(2026, 9, 2),
+        recordedAt: DateTime.utc(2026, 9, 2),
+      ),
+    );
+    repo.addSymptom(
+      SymptomEntry(
+        id: 'fictional-evening',
+        title: 'Fictional local evening',
+        onsetAt: DateTime.utc(2026, 11, 20, 9, 30),
+        recordedAt: DateTime.utc(2026, 11, 20, 9, 30),
+      ),
+    );
+    final bytes = await journalPdf(
+      repo,
+      generatedAt: end,
+      offsetAt: (_) => const Duration(hours: 11),
+    );
+    final folder = Directory.systemTemp.createTempSync('fictional_pdf_');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final pdf = File('${folder.path}/report.pdf')..writeAsBytesSync(bytes);
+    final text =
+        (await Process.run('pdftotext', ['-layout', pdf.path, '-'])).stdout
+            as String;
+    expect(text, contains('2026-10-23 through 2026-11-21'));
+    expect(text, contains('Onset 2026-11-20 20:30 (UTC+11:00)'));
+    expect(text, contains('Fictional ongoing ache · current · ongoing'));
+    expect(text, isNot(contains('Fictional ended before window')));
+    expect(text, isNot(contains(' UTC\n')));
+  });
 }

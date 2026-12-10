@@ -24,6 +24,13 @@
   dialog asks for the dose unit instead of disabling Save.
 - Regimen save errors now say what to fix (repeated times, missing times or
   weekdays, overlapping dates) instead of a generic message.
+- PDF reports use local calendar days and print times in local time with
+  their UTC offset instead of UTC only. Symptoms that began earlier and are
+  still ongoing are now included, and marked ongoing.
+- PDF reports show readable statuses, schedule types, amounts and weekdays,
+  and no longer print internal entry, plan or slot identifiers.
+- The timeline no longer labels every regimen "unconfirmed", and searching
+  "Unconfirmed" now finds unconfirmed doses.
 
 ### Added
 
