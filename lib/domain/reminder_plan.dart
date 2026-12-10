@@ -15,9 +15,9 @@ List<ScheduleOccurrence> planMedicationReminders({
   const maximumPending = 64;
   final deadline = now.add(const Duration(days: horizonDays));
   final localNow = now.toLocal();
-  final eligibleMedicationIds = {
+  final medicationsById = {
     for (final medication in medications)
-      if (!medication.archived) medication.id,
+      if (!medication.archived) medication.id: medication,
   };
   final recordedKeys = {
     for (final administration in administrations) ?administration.occurrenceKey,
@@ -25,7 +25,7 @@ List<ScheduleOccurrence> planMedicationReminders({
   final occurrences = <String, ScheduleOccurrence>{};
   for (final regimen in regimens) {
     if (!enabledRegimenIds.contains(regimen.id) ||
-        !eligibleMedicationIds.contains(regimen.medicationId) ||
+        !medicationsById.containsKey(regimen.medicationId) ||
         regimen.kind == ScheduleKind.prn) {
       continue;
     }
@@ -40,6 +40,7 @@ List<ScheduleOccurrence> planMedicationReminders({
       for (final slot in occurrencesForDate(regimen, date)) {
         if (slot.at.isAfter(now) &&
             !slot.at.isAfter(deadline) &&
+            medicationsById[regimen.medicationId]!.schedulesAt(slot.at) &&
             !recordedKeys.contains(slot.key)) {
           occurrences[slot.key] = slot;
         }

@@ -9,6 +9,7 @@ class CalendarDateField extends StatelessWidget {
     this.validator,
     this.canClear = false,
     this.enabled = true,
+    this.helperText,
   });
 
   final String label;
@@ -17,6 +18,7 @@ class CalendarDateField extends StatelessWidget {
   final FormFieldValidator<DateTime>? validator;
   final bool canClear;
   final bool enabled;
+  final String? helperText;
 
   @override
   Widget build(BuildContext context) => FormField<DateTime>(
@@ -57,6 +59,8 @@ class CalendarDateField extends StatelessWidget {
             labelText: label,
             enabled: enabled,
             errorText: field.errorText,
+            helperText: helperText,
+            helperMaxLines: 3,
             floatingLabelBehavior: FloatingLabelBehavior.always,
             prefixIcon: const Icon(Icons.calendar_today_outlined),
             suffixIcon: enabled && canClear && date != null

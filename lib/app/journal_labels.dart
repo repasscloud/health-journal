@@ -12,6 +12,17 @@ extension AdministrationStatusLabel on AdministrationStatus {
   };
 }
 
+extension MedicationScheduleStateLabel on MedicationScheduleState {
+  /// Short status for lists; null when doses are scheduled normally.
+  String? get label => switch (this) {
+    MedicationScheduleState.active => null,
+    MedicationScheduleState.archived => 'Archived',
+    MedicationScheduleState.notStarted => 'Not started',
+    MedicationScheduleState.paused => 'Paused',
+    MedicationScheduleState.stopped => 'Stopped',
+  };
+}
+
 extension ScheduleKindLabel on ScheduleKind {
   String get label => switch (this) {
     ScheduleKind.fixed => 'Scheduled',

@@ -688,7 +688,7 @@ class _MedicationActionsState extends State<MedicationActions> {
       medication.strengthUnit,
     ].where((value) => value.isNotEmpty).join(' '),
     medication.form,
-    if (medication.archived) 'Archived',
+    ?medication.scheduleStateAt(DateTime.now()).label,
   ].where((value) => value.isNotEmpty).join(' · ');
 
   Widget detail(String label, String value) => Text.rich(

@@ -123,6 +123,13 @@ class _MedicationEditorState extends State<MedicationEditor> {
   };
   String value(String key) => fields[key]!.text.trim();
 
+  static const _dateHelp = {
+    'Started date': 'Scheduled doses and reminders begin on this date.',
+    'Stopped date': 'No scheduled doses or reminders from this date.',
+    'Paused date':
+        'No scheduled doses or reminders from this date. Clear it to resume.',
+  };
+
   @override
   void dispose() {
     prescriberFocus.dispose();
@@ -285,6 +292,7 @@ class _MedicationEditorState extends State<MedicationEditor> {
                     label: entry.key,
                     value: entry.value,
                     canClear: true,
+                    helperText: _dateHelp[entry.key],
                     onChanged: (value) => dates[entry.key] = value?.toUtc(),
                   ),
                 ),
