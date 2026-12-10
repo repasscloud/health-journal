@@ -53,6 +53,10 @@ jobs:
           EOF
       - run: flutter build apk --release --flavor production
       - run: flutter build apk --release --flavor review -t lib/main_review.dart
+      - name: Google Play gates (16 KB alignment, targetSdk, catalogue)
+        run: |
+          python3 -m unittest discover -s tool -p "test_android_release_check.py"
+          python3 tool/android_release_check.py build/app/outputs/flutter-apk/app-production-release.apk
       - name: Kotlin unit tests
         working-directory: android
         run: ./gradlew :app:testProductionDebugUnitTest --console=plain
