@@ -47,7 +47,11 @@ class _MedicationActionsState extends State<MedicationActions> {
     final amount = TextEditingController(
       text: previous == null ? '' : '${previous.amount}',
     );
-    final unit = previous?.unit ?? doseUnitForForm(widget.medication.form);
+    final formUnit = previous?.unit ?? doseUnitForForm(widget.medication.form);
+    // Forms such as "Other" have no implied unit; ask for one instead of
+    // blocking the regimen.
+    final customUnit = TextEditingController();
+    String unitValue() => formUnit.isEmpty ? customUnit.text.trim() : formUnit;
     final instructions = TextEditingController(
       text: previous?.instructions ?? widget.medication.instructions,
     );
@@ -115,9 +119,17 @@ class _MedicationActionsState extends State<MedicationActions> {
                             : null;
                       },
                     ),
-                    if (unit.isEmpty)
-                      const Text(
-                        'Choose a specific dosage form in Medication details before adding a regimen.',
+                    if (formUnit.isEmpty)
+                      TextFormField(
+                        controller: customUnit,
+                        maxLength: 24,
+                        decoration: const InputDecoration(
+                          labelText: 'Dose unit',
+                          helperText: 'For example: tablet, mL, puff or sachet',
+                        ),
+                        validator: (v) => (v ?? '').trim().isEmpty
+                            ? 'Enter the unit for each dose.'
+                            : null,
                       )
                     else
                       ValueListenableBuilder<TextEditingValue>(
@@ -128,7 +140,10 @@ class _MedicationActionsState extends State<MedicationActions> {
                             floatingLabelBehavior: FloatingLabelBehavior.always,
                           ),
                           child: Text(
-                            doseUnitLabel(unit, double.tryParse(value.text)),
+                            doseUnitLabel(
+                              formUnit,
+                              double.tryParse(value.text),
+                            ),
                           ),
                         ),
                       ),
@@ -244,7 +259,7 @@ class _MedicationActionsState extends State<MedicationActions> {
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: unit.isEmpty || saving
+              onPressed: saving
                   ? null
                   : () async {
                       if (!form.currentState!.validate()) return;
@@ -254,7 +269,7 @@ class _MedicationActionsState extends State<MedicationActions> {
                           id: const Uuid().v4(),
                           medicationId: widget.medication.id,
                           amount: double.parse(amount.text),
-                          unit: unit,
+                          unit: unitValue(),
                           kind: kind,
                           effectiveFrom: previous == null
                               ? start.toUtc()
@@ -289,17 +304,28 @@ class _MedicationActionsState extends State<MedicationActions> {
                             ModalRoute.of(context)?.isCurrent == true) {
                           Navigator.pop(context);
                         }
-                      } on ArgumentError {
+                      } on ArgumentError catch (invalid) {
+                        if (!context.mounted) return;
+                        update(() => saving = false);
+                        update(() => error = regimenInputError(invalid));
+                      } on StateError {
                         if (!context.mounted) return;
                         update(() => saving = false);
                         update(
-                          () => error = 'Choose weekdays, distinct times, a valid dose and dates.',
+                          () => error = previous == null
+                              ? 'This medication already has a regimen for '
+                                    'these dates. Revise the current regimen '
+                                    'instead.'
+                              : 'The revision must start after the current '
+                                    'regimen began and before it ends.',
                         );
                       } catch (_) {
                         if (!context.mounted) return;
                         update(() => saving = false);
                         update(
-                          () => error = 'An effective regimen already exists. Overlapping revisions are not allowed.',
+                          () => error =
+                              'Could not save the regimen. '
+                              'Nothing was changed.',
                         );
                       }
                     },
@@ -310,7 +336,7 @@ class _MedicationActionsState extends State<MedicationActions> {
       ),
     );
     await Future<void>.delayed(const Duration(milliseconds: 300));
-    for (final c in [amount, instructions]) {
+    for (final c in [amount, instructions, customUnit]) {
       c.dispose();
     }
   }
