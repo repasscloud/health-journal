@@ -14,9 +14,18 @@ cache. The boot receiver discards an absent, invalid, expired or wrong-zone
 plan. The cache contains no names, amounts, dose outcomes or portable
 backup data. Android package-data erasure removes the cache and key.
 
-Clock and time-zone broadcasts clear pending alarms and notices before the
-attached Flutter engine recomputes from the loaded journal. If the engine
-has no journal available, the next journal open or unlock recomputes.
+A time-zone change clears pending alarms and notices before the attached
+Flutter engine recomputes from the loaded journal, because slots were
+calculated from the old zone's local times. If the engine has no journal
+available, the next journal open or unlock recomputes.
+
+Amended 2026-12-10: a manual clock change (`TIME_SET`) and an app update
+(`MY_PACKAGE_REPLACED`) replay the cached plan instead of clearing it. The
+cached slots are absolute instants and stay valid when only the clock
+moves; slots now in the past are dropped. Previously a clock change
+silently removed every reminder until the journal was next opened.
+The attached engine still recomputes after a clock change. The decisions
+live in `ReminderPolicy` and are covered by JVM unit tests.
 The civil planner calculates actual instants on each day, including DST
 gaps and folds. Permission revocation prevents delivery and clears the
 queue on the next permission check, refresh or attempted delivery.
