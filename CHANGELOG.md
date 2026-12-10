@@ -36,6 +36,9 @@
   reason, prescriber and paused/stopped dates, and `occurred_utc` holds the
   start date rather than the date the entry was added. Symptom rows include
   the pattern. Columns are documented in docs/csv-export.md.
+- One damaged or unexpected stored entry no longer stops the whole Android
+  journal from opening. Unreadable entries are skipped, left unchanged and
+  kept in backups, and Today says how many could not be shown (ADR 0019).
 - Saved PDFs, CSVs and backups suggest a dated file name (for example
   `health-journal-report-2026-12-10.pdf`) instead of always offering to
   replace the previous file.

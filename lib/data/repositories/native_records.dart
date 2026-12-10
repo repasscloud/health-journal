@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
@@ -16,30 +17,65 @@ int? _optionalTicks(DateTime? date) => date?.microsecondsSinceEpoch;
 DateTime? _optionalInstant(int? ticks) =>
     ticks == null ? null : _instant(ticks);
 
+/// Decoding failures that mean one stored row is damaged or unexpected.
+/// Database and I/O errors are not in this set and still propagate.
+bool isUnreadableRow(Object error) =>
+    error is ArgumentError ||
+    error is FormatException ||
+    error is TypeError ||
+    error is RangeError ||
+    error is StateError;
+
+/// Reads rows one at a time. A row that cannot be decoded is skipped and
+/// counted, so one damaged entry cannot stop the whole journal from opening.
+/// Skipped rows stay in the database unchanged and remain in backups.
+final class RowReader {
+  int skipped = 0;
+
+  Future<List<T>> each<R, T>(
+    Iterable<R> rows,
+    FutureOr<T?> Function(R row) read,
+  ) async {
+    final values = <T>[];
+    for (final row in rows) {
+      try {
+        if (await read(row) case final value?) values.add(value);
+      } on Object catch (error) {
+        if (!isUnreadableRow(error)) rethrow;
+        skipped++;
+      }
+    }
+    return values;
+  }
+}
+
 /// Transactional persistence for native record facts and revisions.
 final class NativeRecords {
   NativeRecords(this._db);
   final schema.JournalDatabase _db;
 
+  /// Counts rows skipped by the list readers below.
+  RowReader rows = RowReader();
+
   Future<List<Medication>> medications() async =>
-      (await _db.select(_db.medications).get()).map(_medication).toList();
+      rows.each(await _db.select(_db.medications).get(), _medication);
 
-  Future<List<Regimen>> regimens() async => [
-    for (final row in await (_db.select(
+  Future<List<Regimen>> regimens() async => rows.each(
+    await (_db.select(
       _db.medicationRegimens,
-    )..where((row) => row.zonePolicy.isNotNull())).get())
-      (await regimen(row.id))!,
-  ];
+    )..where((row) => row.zonePolicy.isNotNull())).get(),
+    (row) => regimen(row.id),
+  );
 
-  Future<List<SymptomEntry>> symptoms() async => [
-    for (final row in await _db.select(_db.symptomEntries).get())
-      (await symptom(row.id))!,
-  ];
+  Future<List<SymptomEntry>> symptoms() async => rows.each(
+    await _db.select(_db.symptomEntries).get(),
+    (row) => symptom(row.id),
+  );
 
-  Future<List<Measurement>> measurements() async => [
-    for (final row in await _db.select(_db.measurements).get())
-      (await measurement(row.id))!,
-  ];
+  Future<List<Measurement>> measurements() async => rows.each(
+    await _db.select(_db.measurements).get(),
+    (row) => measurement(row.id),
+  );
 
   Future<Medication?> medication(String id) async {
     final row = await (_db.select(
@@ -107,11 +143,10 @@ final class NativeRecords {
         );
   });
 
-  Future<List<Medication>> medicationHistory(String id) async =>
-      (await _snapshots(
-        'medication',
-        id,
-      )).map(AdministrationSnapshots.readCatalogue).toList();
+  Future<List<Medication>> medicationHistory(String id) async => rows.each(
+    await _snapshots('medication', id),
+    AdministrationSnapshots.readCatalogue,
+  );
 
   Future<Regimen?> regimen(String id) async {
     final row = await (_db.select(
@@ -325,10 +360,8 @@ final class NativeRecords {
     );
   });
 
-  Future<List<SymptomEntry>> symptomHistory(String id) async => [
-    for (final snapshot in await _snapshots('symptom', id))
-      _readSymptomSnapshot(snapshot),
-  ];
+  Future<List<SymptomEntry>> symptomHistory(String id) async =>
+      rows.each(await _snapshots('symptom', id), _readSymptomSnapshot);
 
   SymptomEntry _readSymptomSnapshot(String snapshot) {
     final json = jsonDecode(snapshot) as Map<String, dynamic>;

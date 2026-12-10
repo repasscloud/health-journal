@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../domain/administration_snapshots.dart';
 import '../../domain/medication.dart';
 import '../../domain/regimen.dart';
+import 'native_records.dart' show RowReader;
 import '../schema/journal_database.dart'
     show JournalDatabase, MedicationEvent, MedicationEventsCompanion;
 
@@ -29,10 +30,10 @@ final class NativeMedicationHistory {
   NativeMedicationHistory(this._db);
   final JournalDatabase _db;
 
-  Future<List<StoredAdministration>> all() async =>
-      (await _db.select(_db.medicationEvents).get())
-          .map(StoredAdministration.new)
-          .toList();
+  Future<List<StoredAdministration>> all(RowReader rows) async => rows.each(
+    await _db.select(_db.medicationEvents).get(),
+    StoredAdministration.new,
+  );
 
   Future<StoredAdministration?> read(String id) async {
     final row = await (_db.select(
