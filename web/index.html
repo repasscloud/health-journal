@@ -17,6 +17,13 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <!--
+    The demo talks only to its own origin, plus Flutter's CanvasKit
+    (www.gstatic.com) and fallback fonts (fonts.gstatic.com). No analytics,
+    no form posts, no plugins. tool/browser/demo.spec.cjs fails on any CSP
+    violation or any other host.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com; connect-src 'self' https://www.gstatic.com https://fonts.gstatic.com; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Sample health journal demo. Changes reset on reload. Do not enter real health information.">
 

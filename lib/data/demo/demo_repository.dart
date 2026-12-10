@@ -26,7 +26,12 @@ final class DemoRepository implements JournalRepository {
     for (final kind in ScheduleKind.values) {
       final medication = Medication(
         id: 'review-med-${kind.name}',
-        name: 'Sample ${kind.name} medication',
+        // Readable names; IDs keep the stable enum names.
+        name: switch (kind) {
+          ScheduleKind.fixed => 'Sample daily medication',
+          ScheduleKind.course => 'Sample course medication',
+          ScheduleKind.prn => 'Sample as-needed medication',
+        },
         strength: '10',
         strengthUnit: 'sample units',
         form: 'sample tablet',

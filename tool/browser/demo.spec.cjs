@@ -105,3 +105,30 @@ test('demo settings identify private device features as unavailable', async ({ p
   await expect(page.getByText('Encrypted backups and restore are unavailable.')).toBeVisible();
   await expect(page.getByText('This build does not send notifications.')).toBeVisible();
 });
+
+test('content security policy holds and only expected hosts are contacted', async ({ page }) => {
+  const allowed = new Set([
+    'http://127.0.0.1:8765', 'https://www.gstatic.com', 'https://fonts.gstatic.com',
+  ]);
+  const unexpected = [];
+  page.on('request', request => {
+    const origin = new URL(request.url()).origin;
+    if (!allowed.has(origin) && !request.url().startsWith('data:') && !request.url().startsWith('blob:')) {
+      unexpected.push(request.url());
+    }
+  });
+  const violations = [];
+  page.on('console', message => {
+    if (/Content Security Policy/i.test(message.text())) violations.push(message.text());
+  });
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', event => {
+      console.error(`Content Security Policy violation: ${event.violatedDirective} ${event.blockedURI}`);
+    });
+  });
+  await boot(page);
+  await page.getByRole('tab', { name: 'Timeline', exact: true }).click();
+  await page.waitForTimeout(1000);
+  expect(violations).toEqual([]);
+  expect(unexpected).toEqual([]);
+});
