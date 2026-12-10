@@ -88,6 +88,11 @@ flutter {
     source = "../.."
 }
 
+dependencies {
+    // JVM unit tests for pure Kotlin policy (no device or emulator needed).
+    testImplementation("junit:junit:4.13.2")
+}
+
 val verifyRxTermsCatalogue by tasks.registering(Exec::class) {
     workingDir(rootProject.projectDir.parentFile)
     commandLine("python3", "tool/rxterms/catalogue.py", "verify")

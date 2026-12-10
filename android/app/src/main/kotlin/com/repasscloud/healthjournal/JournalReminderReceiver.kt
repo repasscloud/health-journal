@@ -12,29 +12,33 @@ import android.os.Build
 
 class JournalReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.action) {
-            Intent.ACTION_BOOT_COMPLETED -> {
-                val times = try {
-                    if (enabled(context)) ReminderBootPlan(context).read(MAX_PENDING) else emptyList()
-                } catch (_: Exception) {
-                    emptyList()
-                }
-                replace(context, times)
+        when (ReminderPolicy.forAction(intent.action)) {
+            ReminderQueueAction.REPLAY_CACHED -> {
+                // The cached plan is only returned for the zone it was made in.
+                replace(context, cachedPlan(context))
+                if (intent.action == Intent.ACTION_TIME_CHANGED) onClockChanged?.invoke()
             }
-            DELIVER -> {
+            ReminderQueueAction.INVALIDATE -> {
+                // A device-local slot calculated in the old zone is stale.
+                // Recalculate with the loaded journal or on its next open.
+                replace(context, emptyList())
+                onClockChanged?.invoke()
+            }
+            ReminderQueueAction.DELIVER -> {
                 if (enabled(context)) {
                     show(context, intent.getIntExtra("id", TEST_ID), false)
                 } else {
                     replace(context, emptyList())
                 }
             }
-            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
-                // A device-local slot calculated in the old zone is stale.
-                // Recalculate with the loaded journal or on its next open.
-                replace(context, emptyList())
-                onClockChanged?.invoke()
-            }
+            ReminderQueueAction.IGNORE -> Unit
         }
+    }
+
+    private fun cachedPlan(context: Context): List<Long> = try {
+        if (enabled(context)) ReminderBootPlan(context).read(MAX_PENDING) else emptyList()
+    } catch (_: Exception) {
+        emptyList()
     }
 
     companion object {
@@ -43,9 +47,9 @@ class JournalReminderReceiver : BroadcastReceiver() {
         var onClockChanged: (() -> Unit)? = null
 
         private const val CHANNEL = "journal_reminders_v1"
-        private const val DELIVER = "com.repasscloud.healthjournal.REMINDER"
+        private const val DELIVER = ReminderPolicy.DELIVER_ACTION
         private const val FIRST_ID = 4000
-        private const val MAX_PENDING = 64
+        private const val MAX_PENDING = ReminderPolicy.MAX_PENDING
         private const val TEST_ID = FIRST_ID + MAX_PENDING
 
         fun enabled(context: Context): Boolean {
@@ -74,11 +78,8 @@ class JournalReminderReceiver : BroadcastReceiver() {
             }
             val allowed = enabled(context)
             if (!allowed) notifications.cancel(TEST_ID)
-            val now = System.currentTimeMillis()
-            val limit = now + 7L * 24 * 60 * 60 * 1000
             val future = if (allowed) {
-                times.asSequence().filter { it in (now + 1)..limit }
-                    .distinct().sorted().take(MAX_PENDING).toList()
+                ReminderPolicy.schedulable(times, System.currentTimeMillis())
             } else {
                 emptyList()
             }

@@ -53,6 +53,9 @@ jobs:
           EOF
       - run: flutter build apk --release --flavor production
       - run: flutter build apk --release --flavor review -t lib/main_review.dart
+      - name: Kotlin unit tests
+        working-directory: android
+        run: ./gradlew :app:testProductionDebugUnitTest --console=plain
       - name: Verify release flavor identities and production manifest
         shell: bash
         run: |
