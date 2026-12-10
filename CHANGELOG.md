@@ -4,10 +4,9 @@
 
 ### Fixed
 
-- Stopped, paused and not-yet-started medications no longer produce
-  reminders or Today schedule entries. Lists show their status, and the
-  "Record medication" chooser hides archived medications and explains when
-  none can be recorded.
+- Android secure storage no longer erases the journal key after a Keystore
+  error. The "Journal unavailable" screen now explains the specific cause and
+  offers retry or a confirmed erase before restoring a backup (ADR 0018).
 
 ### Added
 
