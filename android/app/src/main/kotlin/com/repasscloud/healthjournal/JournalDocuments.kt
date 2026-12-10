@@ -142,9 +142,19 @@ internal class JournalDocuments(private val activity: Activity) {
             try {
                 val result = when (request) {
                     is Request.Save -> {
-                        activity.contentResolver.openOutputStream(destination, "w")?.use {
-                            it.write(request.bytes)
-                        } ?: throw IllegalStateException("Document output is unavailable.")
+                        write(destination, request.bytes)
+                        val written = try {
+                            read(destination)
+                        } catch (_: Exception) {
+                            null
+                        }
+                        try {
+                            if (!DocumentWrite.matches(request.bytes, written)) {
+                                throw DocumentUnverified()
+                            }
+                        } finally {
+                            written?.fill(0)
+                        }
                         true
                     }
                     is Request.Open -> read(destination)
@@ -152,6 +162,15 @@ internal class JournalDocuments(private val activity: Activity) {
                 activity.runOnUiThread {
                     pending = null
                     request.result.success(result)
+                }
+            } catch (_: DocumentUnverified) {
+                activity.runOnUiThread {
+                    pending = null
+                    request.result.error(
+                        "document_unverified",
+                        "The saved document did not read back correctly.",
+                        null
+                    )
                 }
             } catch (_: Exception) {
                 activity.runOnUiThread {
@@ -163,6 +182,24 @@ internal class JournalDocuments(private val activity: Activity) {
             }
         }.start()
         return true
+    }
+
+    private class DocumentUnverified : Exception()
+
+    private fun write(uri: Uri, bytes: ByteArray) {
+        var failure: Exception? = null
+        for (mode in DocumentWrite.MODES) {
+            try {
+                val stream = activity.contentResolver.openOutputStream(uri, mode)
+                    ?: throw IllegalStateException("Document output is unavailable.")
+                stream.use { it.write(bytes) }
+                return
+            } catch (error: Exception) {
+                // A provider may reject "wt"; only then try the next mode.
+                failure = error
+            }
+        }
+        throw failure ?: IllegalStateException("Document output is unavailable.")
     }
 
     private fun read(uri: Uri): ByteArray {
