@@ -84,7 +84,7 @@ void main() {
     ],
   );
 
-  test('occurrences skip gaps, choose earlier fold and retain wall slot key across zones', () {
+  test('occurrences shift past gaps, choose earlier fold and retain wall slot key across zones', () {
     final spring = DateTime.utc(2026, 3, 8, 7);
     final fall = DateTime.utc(2026, 11, 1, 7);
     Duration offset(DateTime date) => Duration(
@@ -96,7 +96,10 @@ void main() {
       offsetAt: offset,
       localize: (date) => date.add(offset(date)),
     );
-    expect(slots(spring), isEmpty);
+    // 02:30 does not exist on the spring-forward day; it becomes 03:30 EDT.
+    final gap = slots(spring).single;
+    expect(gap.at, DateTime.utc(2026, 3, 8, 7, 30));
+    expect(gap.key, endsWith(':2026-03-08:02:30'));
     expect(slots(fall).single.at, DateTime.utc(2026, 11, 1, 6, 30));
     final shifted = occurrencesForDate(
       regimen,

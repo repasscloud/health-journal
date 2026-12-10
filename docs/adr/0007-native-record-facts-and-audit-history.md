@@ -20,6 +20,11 @@ transaction. Existing administration snapshots retain their original
 prescribed context. Current event selection, timings, and linked
 occurrences remain explicit.
 
+Amended 2026-12-10: a slot in a daylight-saving gap no longer disappears.
+It moves forward by the gap length (02:30 becomes 03:30), matching
+`java.time` resolution, and keeps its civil-slot key. Silently dropping
+a scheduled dose and its reminder was judged riskier than a shifted time.
+
 The exported v3 schema generated a measurement constraint with a zero upper
 bound from the previous maximum floating-point literal. The v4 migration
 rebuilds that table and copies any valid existing values, with a constraint

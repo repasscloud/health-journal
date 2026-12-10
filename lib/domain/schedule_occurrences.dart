@@ -7,8 +7,9 @@ final class ScheduleOccurrence {
   final DateTime at;
 }
 
-/// Device-local wall time. Skipped clock minutes produce no occurrence.
-/// Repeated clock minutes use the earlier instant. The key identifies the
+/// Device-local wall time. A clock minute skipped by a daylight-saving gap
+/// moves forward by the length of the gap (02:30 becomes 03:30), so a dose is
+/// never silently dropped. Repeated clock minutes use the earlier instant. The key identifies the
 /// regimen and wall-clock slot, including when a traveller changes timezone.
 List<ScheduleOccurrence> occurrencesForDate(
   Regimen regimen,
@@ -37,15 +38,39 @@ List<ScheduleOccurrence> occurrencesForDate(
           local.hour == wall.hour &&
           local.minute == wall.minute;
     }).toList()..sort();
-    if (candidates.isEmpty || !regimen.contains(candidates.first)) continue;
+    final at = candidates.isNotEmpty
+        ? candidates.first
+        : _afterGap(wall, offsets, toWall);
+    if (at == null || !regimen.contains(at)) continue;
     occurrences.add(
       ScheduleOccurrence(
         '${regimen.id}:${civilDate.toIso8601String().split('T').first}:${rule.localTime}',
-        candidates.first,
+        at,
       ),
     );
   }
   return occurrences..sort((a, b) => a.at.compareTo(b.at));
+}
+
+/// A wall time inside a gap has no instant. Interpreting it with the offset in
+/// force before the gap lands just after the gap, shifted by the gap length.
+DateTime? _afterGap(
+  DateTime wall,
+  Iterable<Duration> offsets,
+  DateTime Function(DateTime) toWall,
+) {
+  DateTime asWall(DateTime local) => DateTime.utc(
+    local.year,
+    local.month,
+    local.day,
+    local.hour,
+    local.minute,
+  );
+  final later = offsets.map(wall.subtract).where((instant) {
+    final shift = asWall(toWall(instant)).difference(wall);
+    return shift > Duration.zero && shift <= const Duration(hours: 3);
+  }).toList()..sort();
+  return later.isEmpty ? null : later.first;
 }
 
 /// Only the end of each explicit correction chain describes the current
