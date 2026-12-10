@@ -7,6 +7,16 @@ import org.junit.Test
 
 class DocumentWriteTest {
     @Test
+    fun suggestedNamesCarryTheLocalDate() {
+        val calendar = java.util.Calendar.getInstance()
+        calendar.set(2026, java.util.Calendar.DECEMBER, 10, 9, 30)
+        assertEquals(
+            "health-journal-report-2026-12-10.pdf",
+            DocumentWrite.suggestedName("health-journal-report", "pdf", calendar.time)
+        )
+    }
+
+    @Test
     fun truncatingModeIsTriedFirst() {
         assertEquals(listOf("wt", "w"), DocumentWrite.MODES)
     }

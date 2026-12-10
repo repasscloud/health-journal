@@ -22,10 +22,10 @@ internal class JournalDocuments(private val activity: Activity) {
     private var pending: Request? = null
 
     fun saveCsv(bytes: ByteArray?, result: MethodChannel.Result) =
-        save(bytes, result, "text/csv", "health-journal.csv")
+        save(bytes, result, "text/csv", DocumentWrite.suggestedName("health-journal", "csv", java.util.Date()))
 
     fun savePdf(bytes: ByteArray?, result: MethodChannel.Result) =
-        save(bytes, result, "application/pdf", REPORT_NAME)
+        save(bytes, result, "application/pdf", DocumentWrite.suggestedName("health-journal-report", "pdf", java.util.Date()))
 
     fun removeInterruptedShares() {
         // Retain a grant if Android recreated the Activity in the same process.
@@ -87,7 +87,10 @@ internal class JournalDocuments(private val activity: Activity) {
     }
 
     fun saveBackup(bytes: ByteArray?, result: MethodChannel.Result) =
-        save(bytes, result, "application/octet-stream", "health-journal.healthbak")
+        save(
+            bytes, result, "application/octet-stream",
+            DocumentWrite.suggestedName("health-journal-backup", "healthbak", java.util.Date())
+        )
 
     private fun save(
         bytes: ByteArray?, result: MethodChannel.Result, mimeType: String, name: String
