@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -14,7 +16,11 @@ class JournalPinForm extends StatefulWidget {
     this.onBiometricUnlock,
     this.onConfigureBiometrics,
     this.biometricsEnabled = false,
+    this.retryWait,
   });
+
+  /// Remaining wait before another PIN attempt is accepted, if known.
+  final Future<Duration> Function()? retryWait;
 
   final bool enabled, unlock;
   final Future<bool> Function()? onErase;
@@ -36,9 +42,44 @@ class _JournalPinFormState extends State<JournalPinForm> {
   bool _busy = false;
   bool _remove = false;
   String? _error;
+  Timer? _countdown;
+  int _waitSeconds = 0;
+
+  /// Counts down a retry wait, keeping the message current and the submit
+  /// button disabled until another attempt can be accepted.
+  void _startCountdown(Duration wait) {
+    _countdown?.cancel();
+    _waitSeconds = (wait.inMilliseconds / 1000).ceil();
+    _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return timer.cancel();
+      setState(() {
+        _waitSeconds--;
+        if (_waitSeconds <= 0) {
+          timer.cancel();
+          _error = null;
+        }
+      });
+    });
+  }
+
+  String _waitMessage() =>
+      'Too many incorrect attempts. Try again in $_waitSeconds '
+      '${_waitSeconds == 1 ? 'second' : 'seconds'}.';
+
+  @override
+  void initState() {
+    super.initState();
+    // A wait set before a restart or relock still applies.
+    widget.retryWait?.call().then((wait) {
+      if (mounted && wait > Duration.zero) {
+        setState(() => _startCountdown(wait));
+      }
+    }, onError: (Object _) {});
+  }
 
   @override
   void dispose() {
+    _countdown?.cancel();
     _current.dispose();
     _next.dispose();
     _confirm.dispose();
@@ -62,9 +103,15 @@ class _JournalPinFormState extends State<JournalPinForm> {
         return;
       }
       _current.clear();
+      final wait = await widget.retryWait?.call() ?? Duration.zero;
+      if (!mounted) return;
+      if (wait > Duration.zero) _startCountdown(wait);
       setState(
-        () =>
-            _error = 'Incorrect PIN or too many attempts. Wait and try again.',
+        () => _error = widget.retryWait == null
+            ? 'Incorrect PIN or too many attempts. Wait and try again.'
+            : wait > Duration.zero
+            ? ''
+            : 'Incorrect PIN.',
       );
     } catch (_) {
       if (mounted) {
@@ -206,10 +253,12 @@ class _JournalPinFormState extends State<JournalPinForm> {
                       _field('New PIN', _next),
                       _field('Confirm PIN', _confirm, confirmation: true),
                     ],
-                    if (_error case final message?)
+                    if (_waitSeconds > 0)
+                      Semantics(liveRegion: true, child: Text(_waitMessage()))
+                    else if (_error case final message? when message.isNotEmpty)
                       Semantics(liveRegion: true, child: Text(message)),
                     FilledButton(
-                      onPressed: _busy ? null : _submit,
+                      onPressed: _busy || _waitSeconds > 0 ? null : _submit,
                       child: Text(
                         widget.unlock
                             ? 'Unlock'

@@ -18,6 +18,7 @@ import '../features/reports/journal_pdf.dart';
 import '../features/security_pin_form.dart';
 import '../platform/backup/journal_backup.dart';
 import '../platform/security/journal_pin.dart';
+import '../platform/security/monotonic_clock.dart';
 import '../platform/security/native_store.dart';
 import '../platform/security/secure_installation_key_store.dart';
 import 'environment.dart';
@@ -60,7 +61,10 @@ class _AndroidJournalState extends State<AndroidJournal>
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   final _exporting = ValueNotifier(false);
   String? _exportResult;
-  final _pin = JournalPin(const SecureInstallationKeyStore.journalPin());
+  final _pin = JournalPin(
+    const SecureInstallationKeyStore.journalPin(),
+    monotonic: readMonotonicClock,
+  );
   Timer? _idle, _reminderRefresh;
   bool _pinEnabled = false;
   bool _locked = false;
@@ -532,6 +536,7 @@ class _AndroidJournalState extends State<AndroidJournal>
             enabled: true,
             unlock: true,
             onSubmit: _unlock,
+            retryWait: _pin.retryWait,
             onBiometricUnlock: status.enabled ? _unlockBiometrics : null,
             onErase: () async =>
                 _locked &&
@@ -566,6 +571,7 @@ class _AndroidJournalState extends State<AndroidJournal>
             builder: (_, status, _) => JournalPinForm(
               enabled: _pinEnabled,
               onSubmit: _configurePin,
+              retryWait: _pin.retryWait,
               onEraseWithPin: _eraseFromSettings,
               onConfigureBiometrics:
                   _pinEnabled && (status.available || status.enabled)
