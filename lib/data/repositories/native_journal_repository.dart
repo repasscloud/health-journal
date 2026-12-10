@@ -35,12 +35,26 @@ final class NativeJournalRepository implements JournalRepository {
     final result = _pending.then((_) async {
       _snapshot = await _db.transaction(() async {
         await write();
+        final rows = _records.rows = RowReader();
         final medications = await _records.medications();
+        final listed = {for (final item in medications) item.id};
         final symptoms = await _records.symptoms();
-        final events = await _doses.all();
+        final events = await _doses.all(rows);
+        // A regimen whose medication cannot be read would have no name or
+        // status, so it is hidden with it.
+        final regimens = await _records.regimens();
+        final shownRegimens = [
+          for (final item in regimens)
+            if (listed.contains(item.medicationId)) item,
+        ];
+        rows.skipped += regimens.length - shownRegimens.length;
         final settings = await _db
             .select(_db.journalSettings)
             .getSingleOrNull();
+        final administrations = await rows.each([
+          for (final event in events)
+            if (event.catalogue != null) event,
+        ], _administration);
         return _JournalSnapshot(
           preferences: settings == null
               ? const JournalPreferences()
@@ -56,16 +70,17 @@ final class NativeJournalRepository implements JournalRepository {
                         ? DisplayUnit.mgPerDeciliter
                         : DisplayUnit.mmolPerLiter,
                   ),
-                  appearance: JournalAppearance.values.byName(
-                    settings.appearance,
-                  ),
+                  appearance:
+                      JournalAppearance.values
+                          .asNameMap()[settings.appearance] ??
+                      JournalAppearance.system,
                 ),
           medications: List.unmodifiable(medications),
           medicationHistory: List.unmodifiable([
             for (final medication in medications)
               ...await _records.medicationHistory(medication.id),
           ]),
-          regimens: List.unmodifiable(await _records.regimens()),
+          regimens: List.unmodifiable(shownRegimens),
           symptoms: List.unmodifiable(symptoms),
           symptomHistory: {
             for (final symptom in symptoms)
@@ -74,22 +89,23 @@ final class NativeJournalRepository implements JournalRepository {
               ),
           },
           measurements: List.unmodifiable(await _records.measurements()),
-          administrations: List.unmodifiable([
-            for (final event in events)
-              if (event.catalogue != null) _administration(event),
-          ]),
-          legacyEvents: [
-            for (final event in events)
-              if (event.catalogue == null)
-                TimelineItem(
-                  event.row.id,
-                  _instant(event.row.occurredAt ?? event.row.recordedAt),
-                  'medication',
-                  'Historical medication entry • ${event.status.name} • '
-                      '${event.row.amount} ${event.row.unit}'
-                      '${event.row.occurredAt == null ? ' • Date entered (event time unavailable)' : ''}',
-                ),
-          ],
+          administrations: List.unmodifiable(administrations),
+          legacyEvents: await rows.each(
+            [
+              for (final event in events)
+                if (event.catalogue == null) event,
+            ],
+            (event) => TimelineItem(
+              event.row.id,
+              _instant(event.row.occurredAt ?? event.row.recordedAt),
+              'medication',
+              'Historical medication entry • ${event.status.name} • '
+                  '${event.row.amount} ${event.row.unit}'
+                  '${event.row.occurredAt == null ? ' • Date entered (event time unavailable)' : ''}',
+            ),
+          ),
+          // Read last, after every list above has counted its skips.
+          unreadableEntries: rows.skipped,
         );
       });
     });
@@ -155,6 +171,8 @@ final class NativeJournalRepository implements JournalRepository {
   List<Regimen> get regimens => _snapshot.regimens;
   @override
   List<Administration> get administrations => _snapshot.administrations;
+  @override
+  int get unreadableEntries => _snapshot.unreadableEntries;
   @override
   List<SymptomEntry> get symptoms => _snapshot.symptoms;
   @override
@@ -230,6 +248,7 @@ final class _JournalSnapshot {
     required this.measurements,
     required this.administrations,
     required this.legacyEvents,
+    required this.unreadableEntries,
   });
 
   final JournalPreferences preferences;
@@ -240,4 +259,5 @@ final class _JournalSnapshot {
   final List<Measurement> measurements;
   final List<Administration> administrations;
   final List<TimelineItem> legacyEvents;
+  final int unreadableEntries;
 }

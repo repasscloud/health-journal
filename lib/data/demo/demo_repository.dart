@@ -273,6 +273,8 @@ final class DemoRepository implements JournalRepository {
   List<Administration> get administrations =>
       List.unmodifiable(_administrations);
   @override
+  int get unreadableEntries => 0;
+  @override
   void saveMedication(Medication medication) {
     final index = _medications.indexWhere((m) => m.id == medication.id);
     if (index == -1) {

@@ -528,8 +528,31 @@ class _JournalHomeState extends State<JournalHome> {
         ),
       ),
     );
+    final unreadable = repository.unreadableEntries;
     return [
       JournalHeading('Today', subtitle: local.formatFullDate(now)),
+      if (unreadable > 0) ...[
+        const SizedBox(height: 16),
+        Semantics(
+          liveRegion: true,
+          child: Card(
+            color: Theme.of(context).colorScheme.errorContainer,
+            child: ListTile(
+              leading: const Icon(Icons.warning_amber_outlined),
+              title: Text(
+                unreadable == 1
+                    ? '1 saved entry could not be shown'
+                    : '$unreadable saved entries could not be shown',
+              ),
+              subtitle: const Text(
+                'They have not been changed or deleted, and backups still '
+                'include them. Everything else in your journal is shown as '
+                'normal. Keep your backups, and check for an app update.',
+              ),
+            ),
+          ),
+        ),
+      ],
       if (daily.isNotEmpty) ...[
         const SizedBox(height: 16),
         Wrap(

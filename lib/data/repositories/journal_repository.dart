@@ -21,6 +21,10 @@ abstract interface class JournalRepository {
   FutureOr<void> addRegimen(Regimen regimen);
   FutureOr<void> reviseRegimen(String previousId, Regimen revision);
   List<Administration> get administrations;
+
+  /// Stored entries that could not be read and are not shown. They are kept
+  /// unchanged in storage and in backups.
+  int get unreadableEntries;
   FutureOr<void> saveMedication(Medication medication);
   FutureOr<void> recordAdministration(Administration event);
 }
