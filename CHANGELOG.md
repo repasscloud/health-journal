@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [1.0.1] - 2026-12-12
+
 ### Fixed
 
 - Turning on "Local reminders" in a regimen now asks for Android
@@ -82,16 +84,6 @@
   guidance, the RxTerms attribution and open-source licences.
 - The first-run screen includes urgent-care guidance, and PDF reports carry a
   "Self-reported record. Not medical advice." footer.
-- Enabled encrypted single-profile record entry in Android production.
-- Added optional Android journal PIN and app-switcher privacy.
-- Added opt-in Android regimen reminders and CSV document export.
-- Stored display-unit and theme preferences in the encrypted Android journal.
-- Added medication revisions, explicit scheduled-dose linkage, symptom edit
-  history, and Timeline date filtering and pagination.
-
-- Added illustrated front and back body maps for symptom entry, with distinct
-  anatomical landmarks for each view.
-- Added a dedicated grayscale Hj branding asset for the in-app header.
 
 ### Changed
 
@@ -106,18 +98,12 @@
 - IMPLEMENTATION_STATUS.md records the v1.0.0 tag and the 1.0.1
   remediation pull requests, with what was verified and what still needs a
   device.
-- New pain observations use body-map v2. Tap detection follows the silhouette
-  for each view, and markers use coordinates relative to the rendered map.
-  Accessible region buttons place markers inside the new artwork.
-- Retained the bundled v1 SVGs and region geometry for existing observations.
-- Updated the Hj monogram to grayscale across the startup animation, iOS and
-  iPadOS app icons, Android legacy and adaptive launchers, and the web favicon
-  and PWA icons. Updated the launcher design previews to match.
-- Kept one Timeline filter active at all times and added spacing between
-  wrapped filter rows.
 
 ### Documentation
 
+- The changelog now has dated release sections. Entries that were already
+  in v1.0.0 (tagged 30 November 2026) form `[1.0.0]`; later changes form
+  `[1.0.1]`.
 - Recorded the 24 November 2026 physical Android acceptance gates on a
   Galaxy A14 5G: record and symptom history (#16, #18), and report,
   backup, restore and deletion. The status and release-acceptance documents
@@ -127,7 +113,6 @@
   app update and a clock change, overwriting a larger backup and then
   restoring it, and PIN waits after clock changes. Also recorded an
   emulator smoke test on Android 7.0, 9, 11 and 13 (API 24, 28, 30 and 33).
-
 - Recaptured the Google Play phone Today screenshot and all tablet and
   foldable screenshots with fictional data, so they show the 1.0.1 singular
   counts. The assets README now says that no screenshot shows a sample-data
@@ -152,6 +137,35 @@
   Play gates (16 KB native alignment, target API 36, bundled catalogue) and
   runs in CI. `catalogue.py verify-artifact` now accepts `.aab` files, and
   Gradle refuses to build below target API 36.
+
+## [1.0.0] - 2026-11-30
+
+### Added
+
+- Enabled encrypted single-profile record entry in Android production.
+- Added optional Android journal PIN and app-switcher privacy.
+- Added opt-in Android regimen reminders and CSV document export.
+- Stored display-unit and theme preferences in the encrypted Android journal.
+- Added medication revisions, explicit scheduled-dose linkage, symptom edit
+  history, and Timeline date filtering and pagination.
+- Added illustrated front and back body maps for symptom entry, with distinct
+  anatomical landmarks for each view.
+- Added a dedicated grayscale Hj branding asset for the in-app header.
+
+### Changed
+
+- New pain observations use body-map v2. Tap detection follows the silhouette
+  for each view, and markers use coordinates relative to the rendered map.
+  Accessible region buttons place markers inside the new artwork.
+- Retained the bundled v1 SVGs and region geometry for existing observations.
+- Updated the Hj monogram to grayscale across the startup animation, iOS and
+  iPadOS app icons, Android legacy and adaptive launchers, and the web favicon
+  and PWA icons. Updated the launcher design previews to match.
+- Kept one Timeline filter active at all times and added spacing between
+  wrapped filter rows.
+
+### Tests
+
 - Added checks for v2 asset selection, silhouette taps, anatomical laterality,
   and compatibility with v1 observations.
 - Added coverage for Timeline filter selection and wrapping, and updated the
