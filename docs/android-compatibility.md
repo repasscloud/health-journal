@@ -25,3 +25,22 @@ The focused host migration/backup run enabled
 unsupported authenticated payload schemas and two separately created
 archives. Android OEM transfer, physical iOS and Android↔iOS portable
 archive interoperability remain unverified in this run.
+
+## Android versions and rendering backend
+
+The app supports API 24 (Android 7.0) and later. On 11 December 2026 the
+production release passed an emulator smoke test on API 24, 28, 30 and 33
+and on a physical API 35 phone. See the 1.0.1 device gate in
+IMPLEMENTATION_STATUS.md.
+
+Flutter 3.47.9 only selects Impeller on API 29 and later
+(`kMinimumAndroidApiLevelForImpeller = 29` in the engine's
+`shell/platform/android/flutter_main.cc`). On API 24–28 the engine falls
+back to Skia on OpenGL ES and logs "[Action Required]: Impeller opt-out
+deprecated". The project sets no `EnableImpeller` manifest entry or flag;
+the merged release manifest was checked. API 29 and later, including the
+Galaxy A14 on API 35, log "Using the Impeller rendering backend (Vulkan)".
+
+When Flutter removes the Skia fallback, API 24–28 will no longer render.
+Before any Flutter upgrade, check its release notes for the Android
+minimum. If it rises, raise `minSdk` in the same change and record it here.

@@ -128,6 +128,12 @@
   restoring it, and PIN waits after clock changes. Also recorded an
   emulator smoke test on Android 7.0, 9, 11 and 13 (API 24, 28, 30 and 33).
 
+- `docs/android-compatibility.md` explains why API 24–28 log an
+  "Impeller opt-out deprecated" warning: Flutter only uses Impeller from
+  API 29, and the app sets no opt-out. It also says what to check before a
+  Flutter upgrade. The TalkBack check is now recorded as partly automated
+  and still needing a human listen.
+
 ### Tests
 
 - `test/fixtures/schema_v4.json` records the current schema, and a test
