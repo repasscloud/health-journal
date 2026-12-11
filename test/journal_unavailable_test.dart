@@ -27,6 +27,15 @@ void main() {
     }
   });
 
+  test('a key-store failure also covers a damaged key', () {
+    final text = JournalUnavailable.explanation(
+      JournalOpenFailure.keyStoreUnavailable,
+    );
+    expect(text, isNot(contains('did not respond')));
+    expect(text, contains('may be damaged'));
+    expect(text, contains('portable backup'));
+  });
+
   Future<({List<String> calls})> pump(
     WidgetTester tester,
     JournalOpenFailure failure, {

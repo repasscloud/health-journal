@@ -42,5 +42,12 @@ only "Try again".
 - Restoring directly over an unreadable journal is not offered, because
   the journal cannot be opened to stage the replacement. The user erases,
   then restores from first run.
-- Physical-device verification of a forced Keystore error remains
-  outstanding.
+- A forced key error was verified on a Galaxy A14 5G on 11 December 2026
+  (see IMPLEMENTATION_STATUS, "1.0.1 device gate").
+
+Amended 2026-12-12: a secure-storage read can fail without the cause being
+visible to Dart. It may be a transient Keystore error or a corrupted stored
+value; on the Galaxy A14 a corrupted value surfaced as the same exception.
+The key-store-unavailable copy therefore no longer claims storage "did not
+respond". It covers both cases: retry, then restart, and if it persists
+the key may be damaged and a portable backup is the way to recover.

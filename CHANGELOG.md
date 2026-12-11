@@ -12,6 +12,10 @@
 - Counts now use the singular for one item: the backup preview shows
   "1 medication" and "1 measurement", and Today shows "1 dose record" and
   "1 symptom logged", instead of "1 medications" or "1 Measurements".
+- The "Journal unavailable" screen no longer says Android secure storage
+  "did not respond" when the stored key can't be read. A corrupted key
+  causes the same error, so the text now says what to try first and that a
+  damaged key needs a portable backup to recover (ADR 0018 amended).
 - PIN retry waits can no longer be skipped by moving the Android clock
   forward: while the phone stays on, the wait uses the clock since boot.
   Moving the clock back can no longer extend a wait beyond its delay. The

@@ -24,7 +24,7 @@ class JournalUnavailable extends StatefulWidget {
       failure != JournalOpenFailure.unsupportedSchema;
 
   static String explanation(JournalOpenFailure failure) => switch (failure) {
-    JournalOpenFailure.keyStoreUnavailable => 'Android secure storage did not respond, so the key that protects your journal could not be read. Your records have not been changed. Make sure your phone is unlocked, restart it if this continues, then try again.',
+    JournalOpenFailure.keyStoreUnavailable => 'Android secure storage could not read the key that protects your journal. Your records have not been changed. Make sure your phone is unlocked and try again, then restart your phone if it keeps happening. If it still happens after a restart, the stored key may be damaged; a portable backup is then the way to recover your records.',
     JournalOpenFailure.keyMissing => 'This phone no longer holds the key needed to read your journal. Your encrypted records have not been changed, but they cannot be read without that key.',
     JournalOpenFailure.keyUnreadable => 'The stored key that protects your journal is damaged. Your encrypted records have not been changed, but they cannot be read without that key.',
     JournalOpenFailure.journalMissing => 'The main journal file is missing, but recovery files remain on this phone. Nothing has been deleted.',
