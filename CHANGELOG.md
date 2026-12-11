@@ -128,6 +128,10 @@
   restoring it, and PIN waits after clock changes. Also recorded an
   emulator smoke test on Android 7.0, 9, 11 and 13 (API 24, 28, 30 and 33).
 
+- Recaptured the Google Play phone Today screenshot and all tablet and
+  foldable screenshots with fictional data, so they show the 1.0.1 singular
+  counts. The assets README now says that no screenshot shows a sample-data
+  banner, and gives the emulator sizes and densities used.
 - `docs/android-compatibility.md` explains why API 24–28 log an
   "Impeller opt-out deprecated" warning: Flutter only uses Impeller from
   API 29, and the app sets no opt-out. It also says what to check before a
