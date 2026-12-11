@@ -4,6 +4,11 @@
 
 ### Fixed
 
+- Turning on "Local reminders" in a regimen now asks for Android
+  notification permission when it is off. If it is denied, the form keeps
+  the reminder plan and says that no reminders will appear until
+  notifications are allowed in Settings → Reminders. Previously reminders
+  could be switched on and stay silent.
 - PIN retry waits can no longer be skipped by moving the Android clock
   forward: while the phone stays on, the wait uses the clock since boot.
   Moving the clock back can no longer extend a wait beyond its delay. The
