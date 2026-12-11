@@ -107,4 +107,4 @@ hashes are in [implementation status](../IMPLEMENTATION_STATUS.md#101-device-gat
 | SECURITY-01 | A corrupted wrapped key showed the recoverable "Journal unavailable" screen. Nothing was deleted, and the same journal reopened once the entry was restored. Erase, then first-run restore, recovered the journal. | Copy for a permanently corrupted entry. |
 | SECURITY-02 | PIN waits were neither skipped by +1 h nor extended by −2 h clock changes. Background and cold-start PIN gate and FLAG_SECURE passed on API 24, 28, 30 and 33 emulators. | Physical older-Android hardware. |
 | BACKUP-04, EXPORT-01 | A backup saved over a larger existing file through DocumentsUI was truncated to the exact archive and restored. Backup, restore preview and PDF save passed on API 24, 28, 30 and 33 emulators, with a full replace on API 24. | Google Drive and other providers. |
-| ACCESS-01 | — | TalkBack on the new notices and error messages. |
+| ACCESS-01 | New notices and errors are live regions with widget-test coverage. Samsung TalkBack ran on the Galaxy A14, but its spoken text can't be captured over adb. | A human TalkBack listen for the new notices and error messages. |

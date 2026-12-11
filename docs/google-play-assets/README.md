@@ -31,13 +31,17 @@ not been uploaded. Source, footage and rebuild steps:
 
 ## Captures
 
-The phone screenshots and feature graphic show the current production UI
-with fictional records from a disposable Android capture build. The tablet
-and foldable screenshots show the earlier review build and retain its
-sample-data banner. Tablet captures use the 7-inch WSVGA
-and Pixel Tablet Android emulator profiles. Foldable captures use the Pixel
-9 Pro Fold profile in its open and closed postures. Emulator display sizes
-were set before capture to match the requested Play Console ratios. Desktop
+All screenshots and the feature graphic show the production UI with
+fictional records, typed into a disposable capture build that differs
+from release only in allowing screenshots. There is no sample-data banner.
+The phone Today screenshot and every tablet and foldable screenshot were
+recaptured on 12 December 2026 to show the 1.0.1 singular counts
+("1 measurement").
+The status bar uses Android demo mode with a fixed 9:00 clock and battery only.
+Tablet captures use a Pixel Tablet emulator with the display set to
+1280 × 720 at 213 dpi (7-inch) and 1920 × 1080 at 320 dpi (10-inch). Foldable captures
+use the same emulator at 1920 × 1920 and 1920 × 1440 (360 dpi, inner
+display) and 1200 × 1920 (480 dpi, outer display). Desktop
 and Android XR assets are outside the scope of this listing.
 
 ## Screenshot alt text
