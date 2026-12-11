@@ -9,6 +9,7 @@ import '../../domain/medication.dart';
 import '../../domain/regimen.dart';
 import '../../domain/schedule_occurrences.dart';
 import '../../platform/time/device_time_zone.dart';
+import '../reminder_settings.dart';
 import 'medication_editor.dart';
 import 'medication_forms.dart';
 import 'regimen_validation.dart';
@@ -59,6 +60,7 @@ class _MedicationActionsState extends State<MedicationActions> {
     var start = DateUtils.dateOnly(revisionTime.toLocal());
     var kind = previous?.kind ?? ScheduleKind.prn;
     var reminderEnabled = previous?.reminderEnabled ?? false;
+    bool? notificationsAllowed;
     final rules = <(TimeOfDay, Set<int>)>[
       if (previous != null && previous.rules.isNotEmpty)
         for (final rule in previous.rules)
@@ -164,8 +166,29 @@ class _MedicationActionsState extends State<MedicationActions> {
                             'Uses your Android notification settings',
                           ),
                           value: reminderEnabled,
-                          onChanged: (enabled) =>
-                              update(() => reminderEnabled = enabled),
+                          onChanged: (enabled) async {
+                            update(() => reminderEnabled = enabled);
+                            if (!enabled) return;
+                            final allowed = await ensureReminderPermission();
+                            if (context.mounted) {
+                              update(() => notificationsAllowed = allowed);
+                            }
+                          },
+                        ),
+                      if (widget.remindersAvailable &&
+                          reminderEnabled &&
+                          notificationsAllowed == false)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              reminderPermissionWarning,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
                         ),
                       for (final (i, rule) in rules.indexed) ...[
                         Row(

@@ -3,6 +3,24 @@ import 'package:flutter/services.dart';
 
 const journalRemindersChannel = MethodChannel('health_journal/reminders');
 
+/// Shown under a regimen's reminder switch when Android notifications are off.
+const reminderPermissionWarning =
+    'Notifications are off, so no reminders will appear. Allow them in '
+    'Settings → Reminders.';
+
+/// Returns whether Android notifications are allowed, asking once if not.
+/// Any channel failure counts as not allowed; it never throws.
+Future<bool> ensureReminderPermission() async {
+  try {
+    if (await journalRemindersChannel.invokeMethod<bool>('enabled') == true) {
+      return true;
+    }
+    return await journalRemindersChannel.invokeMethod<bool>('request') == true;
+  } on Exception {
+    return false;
+  }
+}
+
 class ReminderSettings extends StatefulWidget {
   const ReminderSettings({super.key, required this.onPermissionChanged});
 
