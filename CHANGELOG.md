@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Documentation
+
+- IMPLEMENTATION_STATUS records the signed v1.0.1 bundle (checksum,
+  signer, manifest), the Play-equivalent install and smoke test on the
+  Galaxy A14, and the owner's remaining Play Console steps.
+
 ## [1.0.1] - 2026-12-12
 
 ### Fixed

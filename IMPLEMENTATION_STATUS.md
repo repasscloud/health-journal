@@ -1,7 +1,7 @@
 # Implementation status
 
-Updated 2026-12-10. Product baseline: README, AGENTS and specifications 01–05 read.
-The newest checkpoint is the 1.0.1 remediation section at the end of this file.
+Updated 2026-12-12. Product baseline: README, AGENTS and specifications 01–05 read.
+The newest checkpoint is the "v1.0.1 signed release" section at the end of this file.
 Earlier sections are a dated log and may describe states that later work changed.
 
 ## Milestone 0 — In progress
@@ -1338,3 +1338,84 @@ not of the app.
 - On API 24, logcat warns that the app has opted out of Impeller and that
   the opt-out will be removed. No opt-out is set in the Android project.
   Investigate before a Flutter upgrade.
+
+## v1.0.1 signed release (12 December 2026)
+
+**Status: Android 1.0.1 is built, signed and verified locally, ready for upload
+to Google Play.** The release commit and tag exist only on the release machine.
+
+| Item | Value |
+| --- | --- |
+| Version | 1.0.1+9 (versionCode 9), tag `v1.0.1` on commit `435de16` (`release v1.0.1`, parent `fbc6df5`) |
+| Artifact | `dist/v1.0.1/health-journal-1.0.1+9.aab` |
+| SHA-256 | `8b9a490acdd94954b53ff9e207f0d702c09e2713705d912df19ee47506131812` |
+| Signer | CN=Health Journal Upload; SHA-256 `B4:7A:C7:71:…:AA:98:8E`, the pinned upload certificate |
+| Built | `frk release v1.0.1 android`, Flutter 3.47.9: analyze, then 151 tests passed (1 opt-in skip) |
+
+Bundle checks on the AAB:
+
+- `tool/android_release_check.py` passed: 16 KB native alignment and the bundled catalogue.
+- `SHA256SUMS` verifies.
+- The base manifest has package `com.repasscloud.healthjournal`, minSdk 24, targetSdk 36
+  and `allowBackup="false"`. The only permissions are POST_NOTIFICATIONS,
+  RECEIVE_BOOT_COMPLETED and USE_BIOMETRIC. INTERNET is absent.
+
+Play-equivalent install on the Galaxy A14 (Android 15):
+
+- bundletool 1.18.3 built the device split APKs from the signed AAB with the upload key.
+- The installed 1.0.0 build 7 was removed first. It was a local sideload signed with a
+  different certificate (`9428622f…`), so it could not be upgraded in place. A Play
+  install is unaffected.
+- 1.0.1 build 9 was installed as `com.repasscloud.healthjournal`, and its signer was
+  read back from the device as `b47ac771…988e`.
+
+Smoke test on that install, with fictional data only:
+
+| Check | Result |
+| --- | --- |
+| Start fresh, record a measurement, cold reopen | Pass |
+| PIN set; gate after background and after cold start; unlock | Pass |
+| FLAG_SECURE | Pass. The window flags include 0x2000, and a screen capture is 99.6% black. |
+| Portable backup saved through DocumentsUI and read back | Pass |
+| Restore preview | Pass. It shows "1 measurement", so the singular fix (#62) is in the release. |
+| 30-day PDF saved and text-extracted | Pass. It contains the measurement and its local time. |
+| Notification permission prompt and test reminder | Pass. Channel `journal_reminders_v1`, visibility SECRET, text "Test reminder". |
+
+### Overnight work (11–12 December 2026)
+
+**Merged:**
+
+| PR | Change |
+| --- | --- |
+| #60 | 1.0.1 device gate and older-Android evidence |
+| #61 | The regimen form asks for notification permission |
+| #62 | Singular counts |
+| #64 | Accurate copy for an unreadable stored key (ADR 0018 amended) |
+| #65 | API 24–28 Impeller note, TalkBack status, recaptured store screenshots |
+| #66 | Dated 1.0.0 and 1.0.1 changelog sections |
+
+Each PR passed CI and a clean Codex review before merging. #65 needed one CI re-run
+after a Gradle plugin-portal download failure.
+
+**Issues:**
+
+- #3, #5–#11, #16 and #18 are closed: their Android scope is done.
+- Their remaining iOS criteria moved to #63.
+- #12–#15 stay open for the Play upload, iOS and the TalkBack listen.
+
+### What the owner still needs to do
+
+1. Push the release: `git push origin main v1.0.1`. Then merge the evidence PR
+   that adds this section; it is based on the pre-release `main`.
+2. Play Console → App content: Health apps declaration, Data safety (no data
+   collected or shared), content rating, target audience, and the privacy
+   policy URL. See `docs/android-play-submission.md`.
+3. Upload `health-journal-1.0.1+9.aab` to Internal testing, then install it from Play
+   on a phone.
+4. A personal developer account must also run closed testing (12 testers for
+   14 days) before production access (flutter-release-kit RELEASING.md 6.2).
+5. Upload `docs/google-play-assets/health-journal-preview.mp4` and its SRT to
+   YouTube, then paste the URL into the store listing.
+6. Listen with TalkBack to the new notices and errors (ACCESS-01): the regimen
+   reminder warning, the PIN countdown and the unreadable-entries notice.
+
