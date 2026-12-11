@@ -9,6 +9,9 @@
   the reminder plan and says that no reminders will appear until
   notifications are allowed in Settings → Reminders. Previously reminders
   could be switched on and stay silent.
+- Counts now use the singular for one item: the backup preview shows
+  "1 medication" and "1 measurement", and Today shows "1 dose record" and
+  "1 symptom logged", instead of "1 medications" or "1 Measurements".
 - PIN retry waits can no longer be skipped by moving the Android clock
   forward: while the phone stays on, the wait uses the clock since boot.
   Moving the clock back can no longer extend a wait beyond its delay. The

@@ -180,6 +180,8 @@ void main() {
       );
       await tester.tap(find.text('Preview backup'));
       await tester.pumpAndSettle();
+      expect(find.text('0 medications'), findsOneWidget);
+      expect(find.text('0 measurements'), findsOneWidget);
       final replace = find.widgetWithText(FilledButton, 'Replace journal');
       expect(tester.widget<FilledButton>(replace).onPressed, isNull);
       await tester.enterText(find.byType(TextField), 'replace');

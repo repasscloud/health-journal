@@ -1,6 +1,10 @@
 import 'medication.dart';
 import 'regimen.dart';
 
+/// "1 measurement", "2 measurements", "0 measurements".
+String countLabel(int count, String singular, String plural) =>
+    '$count ${count == 1 ? singular : plural}';
+
 /// Plain-language names for domain values, shared by the UI, timeline and
 /// reports. Storage and CSV keep the stable enum names.
 extension AdministrationStatusLabel on AdministrationStatus {
