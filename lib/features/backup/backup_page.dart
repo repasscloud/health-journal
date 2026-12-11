@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/display_labels.dart';
 import '../../platform/backup/journal_backup.dart';
 
 class BackupPage extends StatefulWidget {
@@ -200,10 +201,15 @@ class _BackupPageState extends State<BackupPage> {
                 Text(
                   'Created ${MaterialLocalizations.of(context).formatFullDate(preview.createdAt.toLocal())}',
                 ),
-                Text('${preview.counts['medications']} medications'),
-                Text('${preview.counts['medication_events']} dose records'),
-                Text('${preview.counts['symptom_entries']} symptoms'),
-                Text('${preview.counts['measurements']} measurements'),
+                for (final (table, singular, plural) in const [
+                  ('medications', 'medication', 'medications'),
+                  ('medication_events', 'dose record', 'dose records'),
+                  ('symptom_entries', 'symptom', 'symptoms'),
+                  ('measurements', 'measurement', 'measurements'),
+                ])
+                  Text(
+                    countLabel(preview.counts[table] ?? 0, singular, plural),
+                  ),
                 const SizedBox(height: 16),
                 if (widget.populated) ...[
                   const Text(

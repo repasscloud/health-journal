@@ -591,15 +591,34 @@ class _JournalHomeState extends State<JournalHome> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final (type, label, icon) in const [
-              ('medication', 'Dose records', Icons.medication_outlined),
-              ('symptom', 'Symptoms logged', Icons.healing_outlined),
-              ('measurement', 'Measurements', Icons.monitor_heart_outlined),
+            for (final (type, singular, plural, icon) in const [
+              (
+                'medication',
+                'dose record',
+                'dose records',
+                Icons.medication_outlined,
+              ),
+              (
+                'symptom',
+                'symptom logged',
+                'symptoms logged',
+                Icons.healing_outlined,
+              ),
+              (
+                'measurement',
+                'measurement',
+                'measurements',
+                Icons.monitor_heart_outlined,
+              ),
             ])
               Chip(
                 avatar: Icon(icon, size: 16),
                 label: Text(
-                  '${daily.where((item) => item.type == type).length} $label',
+                  countLabel(
+                    daily.where((item) => item.type == type).length,
+                    singular,
+                    plural,
+                  ),
                 ),
               ),
           ],
