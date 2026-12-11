@@ -1285,3 +1285,56 @@ emulator, never an installation holding personal records):
 Left for owner decisions: snapshot retention and a pre-restore recovery
 point (ADR 0006 leaves retention open), closing legacy v1/v2 regimens, and
 serving CanvasKit from the demo host instead of `www.gstatic.com`.
+
+## 1.0.1 device gate (11 December 2026)
+
+Source `9f10aff` (main with all 1.0.1 fixes, PRs #37–#54). The device-test release
+APK `com.repasscloud.healthjournal.devicetest` was checked with `aapt2`
+before installation. It was signed with the debug key and had SHA-256
+`7869020e5748b3db1b11b5de8108c113920d75b0a30f21b6f68c2ccd72787ad4`.
+All records were fictional. The installed production package was not
+touched.
+
+**Galaxy A14 5G (SM-A146P, Android 15/API 35, serial `R9WW30CSG1K`)**
+
+| Check | Result |
+|---|---|
+| Reminders after an app update | A daily 08:00 regimen scheduled seven alarms, 12–18 December. `adb install -r` over the running app started the process without opening the journal, and all seven alarms were present afterwards. Pass. |
+| Reminders after a manual clock change | With automatic time off, the clock moved +1 h, then +1 h again, then −2 h. The same seven alarms remained after each change. Automatic time was restored afterwards, and the phone clock matched the host. Pass. |
+| PIN waits after clock changes | Wrong PINs raised the wait to 61 s, with a countdown and Unlock disabled. Moving the clock +1 h did not skip the wait: it read 52 → 46 → 37 s. Moving it −2 h did not extend the wait: 25 → 17 → 8 s, then it ended. The correct PIN then unlocked. Pass. |
+| Overwriting a larger backup, then restoring | A 300,000-byte placeholder `.healthbak` in Downloads was replaced through DocumentsUI's "Replace file?" prompt. The resulting file was 1,271 bytes with an `HJBAK` header, and the app reported "Backup saved to the chosen location and checked." Restoring it showed an authenticated preview and needed typed `REPLACE`. After the restore the journal reopened, and the seven reminder alarms were rebuilt. Pass. |
+| Recoverable Keystore error | Used a debug build from the same source over the device-test install (same key, data kept), so the stored key entry could be altered with `run-as`. With the stopped app's wrapped database key corrupted, launch showed "Journal unavailable" with Try again and Erase and start over. The key entry and `journal.db` were not deleted. After stopping the app, putting the entry back and relaunching, the same journal opened. Erase and start over then returned to first run, where Restore existing backup restored the journal, and it survived a cold launch. Pass. |
+| TalkBack on the new notices and errors | Not run. It needs a listener on the phone. Open. |
+
+Method notes. Android caches SharedPreferences in memory, so editing the
+key entry while the app is running is overwritten by the app's next
+preference write. The in-app Try again was therefore not exercised against
+a restored entry; relaunching was. The release recovery copy says
+"secure storage did not respond" even for a permanently corrupted
+entry. That copy is accurate for a transient error but does not fit a
+corrupted entry.
+
+**Emulator smoke on older Android.** Each of these was a fresh disposable
+Google APIs arm64 AVD (`HJ_v101_API24/28/30/33`) running the same release
+APK:
+
+| API | Start fresh, record, cold reopen | PIN: background, cold start, unlock | FLAG_SECURE | Backup save and check | Restore preview | PDF save, readable text | Other |
+|---|---|---|---|---|---|---|---|
+| 24 (7.0) | Pass | Pass | Pass | Pass | Pass, plus full `REPLACE` and cold reopen | Pass | — |
+| 28 (9) | Pass | Pass | Pass | Pass | Pass | Pass | — |
+| 30 (11) | Pass | Pass | Pass | Pass | Pass | Pass | — |
+| 33 (13) | Pass | Pass | Pass | Pass | Pass | Pass | Runtime notification prompt granted. Seven 08:00 alarms. Test notification `vis=SECRET` with generic text. |
+
+The API 24 and API 30 DocumentsUI ignored some `adb` taps, so files were
+selected with D-pad and Enter there. That is a limit of the test harness,
+not of the app.
+
+**Findings for follow-up (not regressions):**
+- Turning on Local reminders in a regimen does not request notification
+  permission or warn when notifications are off. Reminders stay silent
+  until the user visits Settings → Reminders.
+- Counts are not singular when there is one item: "1 medications" and
+  "1 measurements" in the restore preview, and "1 Measurements" on Today.
+- On API 24, logcat warns that the app has opted out of Impeller and that
+  the opt-out will be removed. No opt-out is set in the Android project.
+  Investigate before a Flutter upgrade.

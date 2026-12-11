@@ -110,6 +110,11 @@
   Galaxy A14 5G: record and symptom history (#16, #18), and report,
   backup, restore and deletion. The status and release-acceptance documents
   now include this evidence.
+- Recorded the 11 December 2026 device gate for the 1.0.1 fixes on the
+  Galaxy A14 5G: a Keystore error that can be recovered from, reminders after an
+  app update and a clock change, overwriting a larger backup and then
+  restoring it, and PIN waits after clock changes. Also recorded an
+  emulator smoke test on Android 7.0, 9, 11 and 13 (API 24, 28, 30 and 33).
 
 ### Tests
 
